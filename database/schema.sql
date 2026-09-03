@@ -3,6 +3,5 @@
 -- Tables (services, customers, staff, appointments, payments, etc.)
 -- are designed and created in Laboratory Activity 2 (Database Construction).
 
-CREATE DATABASE IF NOT EXISTS salon_management_system
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE salon_management_system
+    WITH ENCODING 'UTF8';

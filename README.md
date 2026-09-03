@@ -8,7 +8,7 @@ Laboratory Activity 1 (Project Setup) — complete.
 
 ## Stack
 - **Language/Framework:** Python 3, Flask
-- **Database:** MySQL (via SQLAlchemy + PyMySQL)
+- **Database:** PostgreSQL (via SQLAlchemy + psycopg2)
 
 ## Project Structure
 ```
@@ -41,10 +41,10 @@ SalonManagementSystem/
    source venv/bin/activate      # Windows: venv\Scripts\activate
    pip install -r requirements.txt
    ```
-2. Copy `.env.example` to `.env` and fill in your MySQL credentials.
+2. Copy `.env.example` to `.env` and fill in your PostgreSQL credentials.
 3. Create the database:
    ```
-   mysql -u root -p < database/schema.sql
+   psql -U postgres -f database/schema.sql
    ```
 4. Run the app:
    ```
