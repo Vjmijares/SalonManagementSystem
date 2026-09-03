@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h2>Salon Management Dashboard</h2>
+
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <span class="kpi-label">Customers</span>
+            <span class="kpi-value">{{ stats.customers }}</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Appointments</span>
+            <span class="kpi-value">{{ stats.appointments_today }}</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Today's Sales</span>
+            <span class="kpi-value">&#8369;{{ "%.2f"|format(stats.todays_sales) }}</span>
+        </div>
+    </div>
+
+    <p class="placeholder-note">
+        This is the initial homepage/dashboard scaffold from Laboratory Activity 1.
+        Today's Appointment Schedule, Popular Services, Staff Performance, and
+        Revenue Summary panels will be added once the corresponding modules
+        (Appointments, Services, Staff, Reports) are built.
+    </p>
+</section>
+{% endblock %}
