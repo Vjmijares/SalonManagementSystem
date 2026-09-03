@@ -5,6 +5,7 @@ staff, appointments, billing, and reporting.
 
 ## Status
 Laboratory Activity 1 (Project Setup) — complete.
+Laboratory Activity 2 (Database Construction) — complete.
 
 ## Stack
 - **Language/Framework:** Python 3, Flask
@@ -15,8 +16,9 @@ Laboratory Activity 1 (Project Setup) — complete.
 SalonManagementSystem/
 ├── app.py                 # Application entry point
 ├── config.py               # App + database configuration
-├── models/                 # Database models (Laboratory Activity 2+)
-│   └── database.py         # SQLAlchemy connection setup
+├── models/                 # Database models
+│   ├── database.py         # SQLAlchemy connection setup
+│   └── models.py           # ORM models for all 12 tables
 ├── views/                  # HTML templates
 │   ├── base.html
 │   └── dashboard.html      # Initial homepage/dashboard
@@ -27,7 +29,9 @@ SalonManagementSystem/
 │   ├── js/
 │   └── img/
 ├── database/                # SQL schema and migrations
-│   └── schema.sql
+│   ├── create_db.sql        # Creates the database itself
+│   ├── schema.sql           # 12 tables, PKs/FKs, constraints
+│   └── seed_data.sql        # Initial test data
 ├── reports/                  # Generated report output (Laboratory Activity 21-25)
 ├── requirements.txt
 ├── .env.example
@@ -42,9 +46,11 @@ SalonManagementSystem/
    pip install -r requirements.txt
    ```
 2. Copy `.env.example` to `.env` and fill in your PostgreSQL credentials.
-3. Create the database:
+3. Create the database and load the schema + test data:
    ```
-   psql -U postgres -f database/schema.sql
+   psql -U postgres -f database/create_db.sql
+   psql -U postgres -d salon_management_system -f database/schema.sql
+   psql -U postgres -d salon_management_system -f database/seed_data.sql
    ```
 4. Run the app:
    ```
