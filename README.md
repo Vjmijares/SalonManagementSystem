@@ -7,6 +7,7 @@ staff, appointments, billing, and reporting.
 Laboratory Activity 1 (Project Setup) — complete.
 Laboratory Activity 2 (Database Construction) — complete.
 Laboratory Activity 3 (Service Category Management) — complete.
+Laboratory Activity 4 (Salon Service Registration) — complete.
 
 ## Stack
 - **Language/Framework:** Python 3, Flask

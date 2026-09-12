@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if service else 'Add' }} Service - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>{{ 'Edit Service' if service else 'Register New Service' }}</h2>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg_category, message in messages %}
+        <div class="flash flash-{{ msg_category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form method="post" class="form-card">
+    <label for="name">Service Name</label>
+    <input type="text" id="name" name="name" required
+           value="{{ form_data.name if form_data else (service.name if service else '') }}">
+
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id" required>
+        <option value="">-- Select a category --</option>
+        {% for cat in categories %}
+        {% set selected_id = (form_data.category_id if form_data else (service.category_id|string if service else '')) %}
+        <option value="{{ cat.category_id }}" {% if selected_id == cat.category_id|string %}selected{% endif %}>
+            {{ cat.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3">{{ form_data.description if form_data else (service.description if service else '') }}</textarea>
+
+    <label for="duration_minutes">Duration (minutes)</label>
+    <input type="number" id="duration_minutes" name="duration_minutes" min="1" required
+           value="{{ form_data.duration_minutes if form_data else (service.duration_minutes if service else '') }}">
+
+    <label for="price">Price (&#8369;)</label>
+    <input type="number" id="price" name="price" min="0" step="0.01" required
+           value="{{ form_data.price if form_data else (service.price if service else '') }}">
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Save Changes' if service else 'Register Service' }}</button>
+        <a href="{{ url_for('services.list_services') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}

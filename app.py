@@ -29,8 +29,10 @@ def create_app():
     # laboratory activities.
     from controllers.dashboard_controller import dashboard_bp
     from controllers.category_controller import category_bp
+    from controllers.service_controller import service_bp
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(category_bp)
+    app.register_blueprint(service_bp)
 
     return app
 
