@@ -6,6 +6,7 @@ staff, appointments, billing, and reporting.
 ## Status
 Laboratory Activity 1 (Project Setup) — complete.
 Laboratory Activity 2 (Database Construction) — complete.
+Laboratory Activity 3 (Service Category Management) — complete.
 
 ## Stack
 - **Language/Framework:** Python 3, Flask
@@ -31,7 +32,9 @@ SalonManagementSystem/
 ├── database/                # SQL schema and migrations
 │   ├── create_db.sql        # Creates the database itself
 │   ├── schema.sql           # 12 tables, PKs/FKs, constraints
-│   └── seed_data.sql        # Initial test data
+│   ├── seed_data.sql        # Initial test data
+│   └── migrations/
+│       └── 001_add_category_status.sql  # Adds status column (LA3)
 ├── reports/                  # Generated report output (Laboratory Activity 21-25)
 ├── requirements.txt
 ├── .env.example
@@ -51,6 +54,10 @@ SalonManagementSystem/
    psql -U postgres -f database/create_db.sql
    psql -U postgres -d salon_management_system -f database/schema.sql
    psql -U postgres -d salon_management_system -f database/seed_data.sql
+   ```
+   If you created the database before Laboratory Activity 3 was added, also run:
+   ```
+   psql -U postgres -d salon_management_system -f database/migrations/001_add_category_status.sql
    ```
 4. Run the app:
    ```

@@ -28,7 +28,9 @@ def create_app():
     # Register controllers (blueprints) here as they are built in later
     # laboratory activities.
     from controllers.dashboard_controller import dashboard_bp
+    from controllers.category_controller import category_bp
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(category_bp)
 
     return app
 

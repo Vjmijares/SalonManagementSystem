@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Service Categories - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>Service Categories</h2>
+    <a class="btn btn-primary" href="{{ url_for('categories.add_category') }}">+ Add Category</a>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg_category, message in messages %}
+        <div class="flash flash-{{ msg_category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form method="get" class="search-bar">
+    <input type="text" name="q" placeholder="Search categories..." value="{{ query }}">
+    <select name="status">
+        <option value="" {% if status_filter == '' %}selected{% endif %}>All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit" class="btn">Search</button>
+    <a href="{{ url_for('categories.list_categories') }}" class="btn">Clear</a>
+</form>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cat in categories %}
+        <tr>
+            <td>{{ cat.name }}</td>
+            <td>{{ cat.description or '-' }}</td>
+            <td><span class="badge badge-{{ cat.status }}">{{ cat.status }}</span></td>
+            <td class="actions">
+                <a href="{{ url_for('categories.edit_category', category_id=cat.category_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('categories.toggle_status', category_id=cat.category_id) }}" class="inline-form">
+                    <button type="submit" class="link-btn">
+                        {{ 'Deactivate' if cat.status == 'active' else 'Activate' }}
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-row">No categories found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

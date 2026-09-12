@@ -16,6 +16,8 @@ CREATE TABLE service_categories (
     category_id     SERIAL PRIMARY KEY,
     name            VARCHAR(100) NOT NULL UNIQUE,
     description     TEXT,
+    status          VARCHAR(20) NOT NULL DEFAULT 'active'
+                        CHECK (status IN ('active', 'inactive')),
     created_at      TIMESTAMP NOT NULL DEFAULT NOW()
 );
 

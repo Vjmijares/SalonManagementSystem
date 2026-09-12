@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if category else 'Add' }} Category - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>{{ 'Edit Category' if category else 'Add New Category' }}</h2>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg_category, message in messages %}
+        <div class="flash flash-{{ msg_category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<form method="post" class="form-card">
+    <label for="name">Category Name</label>
+    <input type="text" id="name" name="name" required
+           value="{{ form_data.name if form_data else (category.name if category else '') }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3">{{ form_data.description if form_data else (category.description if category else '') }}</textarea>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Save Changes' if category else 'Add Category' }}</button>
+        <a href="{{ url_for('categories.list_categories') }}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}
