@@ -5,9 +5,13 @@ Values are read from environment variables (see .env.example) so real
 credentials never get committed to source control.
 """
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+# Load .env from the same folder as this file, regardless of the process's
+# working directory (Visual Studio's debugger doesn't always launch with
+# the project folder as cwd, which silently breaks a bare load_dotenv()).
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
 
 
 class Config:
