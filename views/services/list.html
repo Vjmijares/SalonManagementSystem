@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Services - Salon Management System{% endblock %}
 
 {% block content %}
@@ -27,6 +27,8 @@
         </option>
         {% endfor %}
     </select>
+    <input type="number" name="price_min" placeholder="Min P" step="0.01" min="0" value="{{ price_min }}" style="width: 90px;">
+    <input type="number" name="price_max" placeholder="Max P" step="0.01" min="0" value="{{ price_max }}" style="width: 90px;">
     <select name="status">
         <option value="" {% if status_filter == '' %}selected{% endif %}>All Statuses</option>
         <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
@@ -50,10 +52,10 @@
     <tbody>
         {% for svc in services %}
         <tr>
-            <td>{{ svc.name }}</td>
+            <td><a href="{{ url_for('services.view_service', service_id=svc.service_id) }}">{{ svc.name }}</a></td>
             <td>{{ svc.category.name }}</td>
             <td>{{ svc.duration_minutes }} min</td>
-            <td>&#8369;{{ "%.2f"|format(svc.price) }}</td>
+            <td>P{{ "%.2f"|format(svc.price) }}</td>
             <td><span class="badge badge-{{ svc.status }}">{{ svc.status }}</span></td>
             <td class="actions">
                 <a href="{{ url_for('services.edit_service', service_id=svc.service_id) }}">Edit</a>

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Revenue Report{% endblock %}
+
+{% macro breakdown_table(title, label, rows) %}
+<h2>{{ title }}</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ label }}</th>
+      <th class="num">Transactions</th>
+      <th class="num">Revenue</th>
+      <th>Share of revenue</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.name }}</td>
+      <td class="num">{{ r.transactions }}</td>
+      <td class="num">&#8369;{{ "{:,.2f}".format(r.revenue) }}</td>
+      <td>
+        <div class="bar"><span style="width: {{ '%.1f'|format(r.share) }}%;"></span></div>
+        {{ "%.1f"|format(r.share) }}%
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No paid transactions in this period.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if rows %}
+  <tfoot>
+    <tr>
+      <th>Total</th>
+      <th class="num">{{ rows|sum(attribute="transactions") }}</th>
+      <th class="num">&#8369;{{ "{:,.2f}".format(summary.total) }}</th>
+      <th>100.0%</th>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+{% endmacro %}
+
+{% block content %}
+<style>
+  .report-summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .report-summary div { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 8px 14px; }
+  .report-summary strong { display: block; font-size: 1.3rem; }
+  .report-meta { color: #555; font-size: 0.9rem; }
+  .num { text-align: right; }
+  /* Borders instead of background colors so the bars also print. */
+  .bar { border: 1px solid #a5d6a7; height: 10px; box-sizing: border-box; min-width: 120px; }
+  .bar span { display: block; height: 0; border-top: 8px solid #2e7d32; }
+  .group-tabs { margin: 8px 0; }
+  .group-tabs a, .group-tabs strong { margin-right: 10px; }
+  @media print {
+    header.topbar, .no-print, .flash-messages { display: none !important; }
+    body { background: #fff; }
+    .data-table th, .data-table td { border: 1px solid #999; }
+    h2 { page-break-after: avoid; }
+  }
+</style>
+
+{% include "reports/_tabs.html" %}
+
+<h1>Revenue Report</h1>
+<h2>
+  {% if period[0] and period[1] %}{{ period[0].strftime('%b %d, %Y') }} &ndash; {{ period[1].strftime('%b %d, %Y') }}
+  {% elif period[0] %}From {{ period[0].strftime('%b %d, %Y') }}
+  {% elif period[1] %}Up to {{ period[1].strftime('%b %d, %Y') }}
+  {% else %}All time{% endif %}
+</h2>
+
+<form method="get" class="search-form no-print">
+  <label for="date_from">From</label>
+  <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+  <label for="date_to">To</label>
+  <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+  <input type="hidden" name="group" value="{{ group }}">
+  <button type="submit">Generate</button>
+  <a href="{{ url_for('reports.revenue', group=group) }}" class="btn btn-secondary">Clear</a>
+</form>
+
+<div class="report-summary">
+  <div>Total revenue<strong>&#8369;{{ "{:,.2f}".format(summary.total) }}</strong></div>
+  <div>Paid transactions<strong>{{ summary.transactions }}</strong></div>
+  <div>Avg. per transaction<strong>&#8369;{{ "{:,.2f}".format(summary.average) }}</strong></div>
+  <div>Services at list price<strong>&#8369;{{ "{:,.2f}".format(summary.gross) }}</strong></div>
+  <div>Discounts given<strong>&minus;&#8369;{{ "{:,.2f}".format(summary.discounts) }}</strong></div>
+  <div>Additional charges<strong>+&#8369;{{ "{:,.2f}".format(summary.extras) }}</strong></div>
+</div>
+
+<h2>{{ group|capitalize }} revenue</h2>
+<p class="group-tabs no-print">
+  {% for key in ["daily", "weekly", "monthly"] %}
+    {% if group is eq key %}<strong>{{ key|capitalize }}</strong>
+    {% else %}<a href="{{ url_for('reports.revenue', group=key, date_from=date_from, date_to=date_to) }}">{{ key|capitalize }}</a>{% endif %}
+  {% endfor %}
+</p>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>{{ {"daily": "Day", "weekly": "Week (Mon&ndash;Sun)", "monthly": "Month"}[group]|safe }}</th>
+      <th class="num">Transactions</th>
+      <th class="num">Revenue</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in period_rows %}
+    <tr>
+      <td>{{ r.label }}{% if best_period and r.label is eq best_period.label and period_rows|length > 1 %} <strong>(best)</strong>{% endif %}</td>
+      <td class="num">{{ r.transactions }}</td>
+      <td class="num">&#8369;{{ "{:,.2f}".format(r.revenue) }}</td>
+      <td><div class="bar"><span style="width: {{ '%.1f'|format(r.bar) }}%;"></span></div></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No paid transactions in this period.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if period_rows %}
+  <tfoot>
+    <tr>
+      <th>Total</th>
+      <th class="num">{{ summary.transactions }}</th>
+      <th class="num">&#8369;{{ "{:,.2f}".format(summary.total) }}</th>
+      <th></th>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+
+{{ breakdown_table("Revenue by service", "Service", services) }}
+{{ breakdown_table("Revenue by staff", "Staff", staff) }}
+{{ breakdown_table("Revenue by payment method", "Payment method", methods) }}
+
+<p class="report-meta">
+  Revenue = amounts actually paid (after discounts and additional charges), dated by the appointment date.
+  For revenue by service, each payment is shared across its services in proportion to their booked prices,
+  so every breakdown adds up to the same total.<br>
+  Generated {{ generated_at.strftime('%b %d, %Y %I:%M %p') }}
+</p>
+
+<p class="no-print">
+  <button type="button" class="btn" onclick="window.print()">Print report</button>
+</p>
+{% endblock %}

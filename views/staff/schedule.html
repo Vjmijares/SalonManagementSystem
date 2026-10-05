@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Edit Schedule{% endblock %}
+{% block content %}
+<h1>Edit Working Schedule — {{ staff.full_name }}</h1>
+
+<form method="post" class="form">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Day</th>
+        <th>Working?</th>
+        <th>Start Time</th>
+        <th>End Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for day, entry in schedule_rows %}
+      <tr>
+        <td>{{ day }}</td>
+        <td>
+          <input type="checkbox" name="working_{{ day }}"
+                 {% if entry and entry.is_working %}checked{% endif %}>
+        </td>
+        <td>
+          <input type="time" name="start_{{ day }}"
+                 value="{{ entry.start_time.strftime('%H:%M') if entry and entry.start_time else '' }}">
+        </td>
+        <td>
+          <input type="time" name="end_{{ day }}"
+                 value="{{ entry.end_time.strftime('%H:%M') if entry and entry.end_time else '' }}">
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <button type="submit" class="btn">Save Schedule</button>
+  <a href="{{ url_for('staff.staff_profile', staff_id=staff.staff_id) }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

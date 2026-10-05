@@ -162,3 +162,17 @@ class Notification(db.Model):
     type = db.Column(db.String(30), nullable=False, default="reminder")
     is_read = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class StaffSchedule(db.Model):
+    __tablename__ = "staff_schedules"
+    __table_args__ = (db.UniqueConstraint("staff_id", "day_of_week"),)
+
+    schedule_id = db.Column(db.Integer, primary_key=True)
+    staff_id = db.Column(db.Integer, db.ForeignKey("staff.staff_id"), nullable=False)
+    day_of_week = db.Column(db.String(10), nullable=False)  # 'Monday'..'Sunday'
+    is_working = db.Column(db.Boolean, nullable=False, default=True)
+    start_time = db.Column(db.Time, nullable=True)
+    end_time = db.Column(db.Time, nullable=True)
+
+    staff = db.relationship("Staff", backref="schedules")

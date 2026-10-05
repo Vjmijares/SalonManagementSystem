@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -12,9 +12,27 @@
             <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
             <a href="{{ url_for('categories.list_categories') }}">Service Categories</a>
             <a href="{{ url_for('services.list_services') }}">Services</a>
+            <a href="{{ url_for('customers.list_customers') }}">Customers</a>
+            <a href="{{ url_for('staff.list_staff') }}">Staff</a>
+            <a href="{{ url_for('appointments.list_appointments') }}">Appointments</a>
+            <a href="{{ url_for('calendar.view_calendar') }}">Calendar</a>
+            <a href="{{ url_for('processing.index') }}">Processing</a>
+            <a href="{{ url_for('billing.index') }}">Billing</a>
+            <a href="{{ url_for('payments.index') }}">Payments</a>
+            <a href="{{ url_for('history.index') }}">History</a>
+            <a href="{{ url_for('reports.daily') }}">Reports</a>
         </nav>
     </header>
     <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <ul class="flash-messages">
+            {% for category, message in messages %}
+            <li class="flash-{{ category }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 </body>

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Appointment Calendar{% endblock %}
+{% block content %}
+<h1>Appointment Calendar</h1>
+
+<div class="toolbar">
+    <form method="get" class="search-form">
+        <input type="hidden" name="view" value="{{ view }}">
+        <input type="date" name="date" value="{{ current.strftime('%Y-%m-%d') }}">
+
+        <select name="staff_id">
+            <option value="">All staff</option>
+            {% for s in staff_list %}
+            <option value="{{ s.staff_id }}" {% if staff_id is eq s.staff_id %}selected{% endif %}>{{ s.full_name }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="customer_id">
+            <option value="">All customers</option>
+            {% for c in customers %}
+            <option value="{{ c.customer_id }}" {% if customer_id is eq c.customer_id %}selected{% endif %}>{{ c.first_name }} {{ c.last_name }}</option>
+            {% endfor %}
+        </select>
+
+        <select name="service_id">
+            <option value="">All services</option>
+            {% for sv in services %}
+            <option value="{{ sv.service_id }}" {% if service_id is eq sv.service_id %}selected{% endif %}>{{ sv.name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Apply</button>
+    </form>
+    <a class="btn" href="{{ url_for('appointments.add_appointment') }}">+ Book Appointment</a>
+</div>
+
+<div class="cal-nav">
+    <a class="btn" href="{{ url_for('calendar.view_calendar', view=view, date=prev_date.strftime('%Y-%m-%d'), staff_id=staff_id, customer_id=customer_id, service_id=service_id) }}">&laquo; Prev</a>
+    <a class="btn" href="{{ url_for('calendar.view_calendar', view=view, staff_id=staff_id, customer_id=customer_id, service_id=service_id) }}">Today</a>
+    <a class="btn" href="{{ url_for('calendar.view_calendar', view=view, date=next_date.strftime('%Y-%m-%d'), staff_id=staff_id, customer_id=customer_id, service_id=service_id) }}">Next &raquo;</a>
+
+    <span class="cal-title">
+        {% if view is eq 'day' %}
+            {{ days[0].strftime('%A, %B %d, %Y') }}
+        {% else %}
+            {{ days[0].strftime('%b %d') }} &ndash; {{ days[-1].strftime('%b %d, %Y') }}
+        {% endif %}
+        ({{ total }} appointment{{ '' if total is eq 1 else 's' }})
+    </span>
+
+    <span class="cal-switch">
+        <a class="btn" href="{{ url_for('calendar.view_calendar', view='day', date=current.strftime('%Y-%m-%d'), staff_id=staff_id, customer_id=customer_id, service_id=service_id) }}">Day</a>
+        <a class="btn" href="{{ url_for('calendar.view_calendar', view='week', date=current.strftime('%Y-%m-%d'), staff_id=staff_id, customer_id=customer_id, service_id=service_id) }}">Week</a>
+    </span>
+</div>
+
+<table class="data-table calendar-table">
+    <thead>
+        <tr>
+            <th class="cal-hour">Time</th>
+            {% for day in days %}
+            <th class="{{ 'cal-today' if day is eq today else '' }}">{{ day.strftime('%a %b %d') }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td class="cal-hour">{{ row.label }}</td>
+            {% for cell in row.cells %}
+            <td>
+                {% for a in cell %}
+                <div class="cal-appt cal-{{ a.status }}">
+                    <strong>{{ a.appointment_time.strftime('%H:%M') }}</strong>
+                    {{ a.customer.first_name }} {{ a.customer.last_name }}<br>
+                    <small>
+                        {{ a.staff.full_name if a.staff else '—' }}
+                        &middot;
+                        {% for asvc in a.appointment_services %}{{ asvc.service.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    </small><br>
+                    <span class="badge badge-{{ a.status }}">{{ a.status.replace('_', ' ') }}</span>
+                </div>
+                {% endfor %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

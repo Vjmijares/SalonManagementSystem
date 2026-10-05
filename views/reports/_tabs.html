@@ -1,0 +1,13 @@
+{# Report tabs shared by every report page. Each page's controller passes active_tab. #}
+<p class="no-print report-tabs">
+    {% for key, endpoint, label in [
+    ("daily", "reports.daily", "Daily Appointments"),
+    ("sales", "reports.sales", "Service Sales"),
+    ("staff", "reports.staff_performance", "Staff Performance"),
+    ("customers", "reports.customers", "Customers"),
+    ("revenue", "reports.revenue", "Revenue"),
+    ] %}
+    {% if active_tab is eq key %}<strong>{{ label }}</strong>{% else %}<a href="{{ url_for(endpoint) }}">{{ label }}</a>{% endif %}
+    {% if not loop.last %}|{% endif %}
+    {% endfor %}
+</p>

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Service Sales Report{% endblock %}
+{% block content %}
+<style>
+    .report-summary {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+    }
+
+        .report-summary div {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px 14px;
+        }
+
+        .report-summary strong {
+            display: block;
+            font-size: 1.3rem;
+        }
+
+    .report-meta {
+        color: #555;
+        font-size: 0.9rem;
+    }
+    /* Drawn with borders instead of background colors so the bars also
+     show when printing (browsers skip background colors by default). */
+    .bar {
+        border: 1px solid #a5d6a7;
+        height: 10px;
+        box-sizing: border-box;
+    }
+
+        .bar span {
+            display: block;
+            height: 0;
+            border-top: 8px solid #2e7d32;
+        }
+
+    .num {
+        text-align: right;
+    }
+
+    @media print {
+        header.topbar, .no-print, .flash-messages {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #999;
+        }
+    }
+</style>
+
+{% include "reports/_tabs.html" %}
+
+<h1>Service Sales Report</h1>
+<h2>
+    {% if period[0] and period[1] %}{{ period[0].strftime('%b %d, %Y') }} &ndash; {{ period[1].strftime('%b %d, %Y') }}
+    {% elif period[0] %}From {{ period[0].strftime('%b %d, %Y') }}
+    {% elif period[1] %}Up to {{ period[1].strftime('%b %d, %Y') }}
+    {% else %}All time{% endif %}
+</h2>
+
+<form method="get" class="search-form no-print">
+    <label for="date_from">From</label>
+    <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    <label for="date_to">To</label>
+    <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    <select name="category_id">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c.category_id }}" {% if category_id is eq (c.category_id|string) %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Generate</button>
+    <a href="{{ url_for('reports.sales') }}" class="btn btn-secondary">Clear</a>
+</form>
+
+<div class="report-summary">
+    <div>Total revenue<strong>&#8369;{{ "{:,.2f}".format(total_revenue) }}</strong></div>
+    <div>Services sold<strong>{{ total_transactions }}</strong></div>
+    <div>Top service<strong>{{ top.service if top else "-" }}</strong></div>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Service</th>
+            <th>Category</th>
+            <th class="num">Transactions</th>
+            <th class="num">Revenue</th>
+            <th>Share of revenue</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.rank }}</td>
+            <td>{{ r.service }}</td>
+            <td>{{ r.category }}</td>
+            <td class="num">{{ r.transactions }}</td>
+            <td class="num">&#8369;{{ "{:,.2f}".format(r.revenue) }}</td>
+            <td>
+                <div class="bar"><span style="width: {{ '%.1f'|format(r.share) }}%;"></span></div>
+                {{ "%.1f"|format(r.share) }}%
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No paid services in this period.</td></tr>
+        {% endfor %}
+    </tbody>
+    {% if rows %}
+    <tfoot>
+        <tr>
+            <th></th>
+            <th>Total</th>
+            <th></th>
+            <th class="num">{{ total_transactions }}</th>
+            <th class="num">&#8369;{{ "{:,.2f}".format(total_revenue) }}</th>
+            <th>100.0%</th>
+        </tr>
+    </tfoot>
+    {% endif %}
+</table>
+
+<p class="report-meta">
+    Revenue is each service's price at booking, counted only for appointments that have been paid.
+    Bill-level discounts and extra charges are not split per service.<br>
+    Generated {{ generated_at.strftime('%b %d, %Y %I:%M %p') }}
+</p>
+
+<p class="no-print">
+    <button type="button" class="btn" onclick="window.print()">Print report</button>
+</p>
+{% endblock %}

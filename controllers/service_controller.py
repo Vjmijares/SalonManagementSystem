@@ -63,6 +63,8 @@ def list_services():
     query = request.args.get("q", "").strip()
     category_filter = request.args.get("category_id", "")
     status_filter = request.args.get("status", "")
+    price_min_raw = request.args.get("price_min", "").strip()
+    price_max_raw = request.args.get("price_max", "").strip()
 
     services_query = Service.query
     if query:
@@ -71,6 +73,21 @@ def list_services():
         services_query = services_query.filter(Service.category_id == int(category_filter))
     if status_filter in ("active", "inactive"):
         services_query = services_query.filter(Service.status == status_filter)
+
+    # Apply price filters
+    if price_min_raw:
+        try:
+            price_min = Decimal(price_min_raw)
+            services_query = services_query.filter(Service.price >= price_min)
+        except (ValueError, InvalidOperation):
+            pass
+
+    if price_max_raw:
+        try:
+            price_max = Decimal(price_max_raw)
+            services_query = services_query.filter(Service.price <= price_max)
+        except (ValueError, InvalidOperation):
+            pass
 
     services = services_query.order_by(Service.name).all()
     categories = ServiceCategory.query.order_by(ServiceCategory.name).all()
@@ -81,8 +98,16 @@ def list_services():
         query=query,
         category_filter=category_filter,
         status_filter=status_filter,
+        price_min=price_min_raw,
+        price_max=price_max_raw,
     )
 
+
+@service_bp.route("/<int:service_id>")
+def view_service(service_id):
+    """Display full details for a single service."""
+    service = Service.query.get_or_404(service_id)
+    return render_template("services/detail.html", service=service)
 
 @service_bp.route("/add", methods=["GET", "POST"])
 def add_service():

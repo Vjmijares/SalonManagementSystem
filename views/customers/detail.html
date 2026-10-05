@@ -1,0 +1,38 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ customer.first_name }} {{ customer.last_name }} - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>{{ customer.first_name }} {{ customer.last_name }}</h2>
+    <a class="btn" href="{{ url_for('customers.list_customers') }}">Back to Customers</a>
+</section>
+
+<table class="data-table">
+    <tbody>
+        <tr>
+            <th>Contact Number</th>
+            <td>{{ customer.contact_number or "-" }}</td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td>{{ customer.email or "-" }}</td>
+        </tr>
+        <tr>
+            <th>Address</th>
+            <td>{{ customer.address or "-" }}</td>
+        </tr>
+        <tr>
+            <th>Date Registered</th>
+            <td>{{ customer.date_registered.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        <tr>
+            <th>Status</th>
+            <td><span class="badge badge-{{ customer.status }}">{{ customer.status }}</span></td>
+        </tr>
+    </tbody>
+</table>
+
+<p style="margin-top: 1rem;">
+    <a href="{{ url_for('customers.edit_customer', customer_id=customer.customer_id) }}" class="btn btn-primary">Edit Customer</a>
+</p>
+{% endblock %}

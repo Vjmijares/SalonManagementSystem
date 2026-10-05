@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Add Customer{% endblock %}
+{% block content %}
+<h1>Add Customer</h1>
+
+<form method="post" class="form">
+  <label>First Name</label>
+  <input type="text" name="first_name" value="{{ form.get('first_name', '') }}" required>
+
+  <label>Last Name</label>
+  <input type="text" name="last_name" value="{{ form.get('last_name', '') }}" required>
+
+  <label>Contact Number</label>
+  <input type="text" name="contact_number" value="{{ form.get('contact_number', '') }}" required>
+
+  <label>Email</label>
+  <input type="email" name="email" value="{{ form.get('email', '') }}">
+
+  <label>Address</label>
+  <textarea name="address">{{ form.get('address', '') }}</textarea>
+
+  <button type="submit" class="btn">Save Customer</button>
+  <a href="{{ url_for('customers.list_customers') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

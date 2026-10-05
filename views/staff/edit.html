@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Edit Staff{% endblock %}
+{% block content %}
+<h1>Edit Staff</h1>
+
+<form method="post" class="form">
+  <label>Staff Name</label>
+  <input type="text" name="full_name" value="{{ form.get('full_name') if form else staff.full_name }}" required>
+
+  <label>Position</label>
+  <select name="position">
+    <option value="">-- Select Position --</option>
+    {% set current_position = form.get('position') if form else staff.position %}
+    {% for p in positions %}
+    <option value="{{ p }}" {% if current_position == p %}selected{% endif %}>{{ p }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Specialization</label>
+  <select name="specialization">
+    <option value="">-- Select Specialization --</option>
+    {% set current_spec = form.get('specialization') if form else staff.specialization %}
+    {% for sp in specializations %}
+    <option value="{{ sp }}" {% if current_spec == sp %}selected{% endif %}>{{ sp }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Contact Number</label>
+  <input type="text" name="contact_number" value="{{ (form.get('contact_number') if form else staff.contact_number) or '' }}">
+
+  <label>Email</label>
+  <input type="email" name="email" value="{{ (form.get('email') if form else staff.email) or '' }}">
+
+  <label>Hire Date</label>
+  <input type="date" name="hire_date" value="{{ (form.get('hire_date') if form else (staff.hire_date.strftime('%Y-%m-%d') if staff.hire_date else '')) or '' }}">
+
+  <button type="submit" class="btn">Update Staff</button>
+  <a href="{{ url_for('staff.list_staff') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

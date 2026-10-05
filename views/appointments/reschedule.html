@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Reschedule Appointment{% endblock %}
+{% block content %}
+<h1>Reschedule Appointment</h1>
+
+<div class="card">
+  <p><strong>Customer:</strong> {{ appointment.customer.first_name }} {{ appointment.customer.last_name }}</p>
+  <p><strong>Services:</strong>
+    {% for asvc in appointment.appointment_services %}
+      {{ asvc.service.name }}{% if not loop.last %}, {% endif %}
+    {% endfor %}
+  </p>
+  <p><strong>Current Date/Time:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }} at {{ appointment.appointment_time.strftime("%H:%M") }}</p>
+</div>
+
+<form method="post" class="form">
+  <label>New Staff</label>
+  <select name="staff_id" required>
+    {% for s in staff_list %}
+    <option value="{{ s.staff_id }}"
+      {% if (form.get('staff_id')|string if form else appointment.staff_id|string) == s.staff_id|string %}selected{% endif %}>
+      {{ s.full_name }} ({{ s.specialization or s.position or "Staff" }}) — {{ s.status.replace("_", " ") }}
+    </option>
+    {% endfor %}
+  </select>
+
+  <label>New Appointment Date</label>
+  <input type="date" name="appointment_date"
+         value="{{ form.get('appointment_date') if form else appointment.appointment_date.strftime('%Y-%m-%d') }}" required>
+
+  <label>New Appointment Time</label>
+  <input type="time" name="appointment_time"
+         value="{{ form.get('appointment_time') if form else appointment.appointment_time.strftime('%H:%M') }}" required>
+
+  <button type="submit" class="btn">Save New Schedule</button>
+  <a href="{{ url_for('appointments.list_appointments') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

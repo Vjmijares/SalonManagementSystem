@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<h1>Book Appointment</h1>
+
+<form method="post" class="form">
+    <label>Customer</label>
+    <select name="customer_id" required>
+        <option value="">-- Select Customer --</option>
+        {% for c in customers %}
+        <option value="{{ c.customer_id }}" {% if form.get('customer_id')|string is eq(c.customer_id|string) %}selected{% endif %}>
+            {{ c.first_name }} {{ c.last_name }} ({{ c.contact_number }})
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Staff</label>
+    <select name="staff_id" required>
+        <option value="">-- Select Staff --</option>
+        {% for s in staff_list %}
+        <option value="{{ s.staff_id }}" {% if form.get('staff_id')|string is eq(s.staff_id|string) %}selected{% endif %}>
+            {{ s.full_name }} ({{ s.specialization or s.position or "Staff" }}) — {{ s.status.replace("_", " ") }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label>Services (pick one or more)</label>
+    {% for sv in services %}
+    <div>
+        <input type="checkbox" name="service_ids" value="{{ sv.service_id }}" id="service_{{ sv.service_id }}"
+               class="service-box" data-price="{{ sv.price }}" data-duration="{{ sv.duration_minutes }}"
+               {% if form.getlist and sv.service_id|string in form.getlist('service_ids') %}checked{% endif %}>
+        <label for="service_{{ sv.service_id }}" style="display:inline; font-weight:normal;">
+            {{ sv.name }} — ₱{{ "%.2f"|format(sv.price) }} ({{ sv.duration_minutes }} min)
+        </label>
+    </div>
+    {% endfor %}
+
+    <p class="service-summary">
+        <strong>Subtotal:</strong> <span id="subtotal">&#8369;0.00</span>
+        &nbsp;|&nbsp;
+        <strong>Total duration:</strong> <span id="duration">0 min</span>
+    </p>
+
+    <label>Appointment Date</label>
+    <input type="date" name="appointment_date" value="{{ form.get('appointment_date', '') }}" required>
+
+    <label>Appointment Time</label>
+    <input type="time" name="appointment_time" value="{{ form.get('appointment_time', '') }}" required>
+
+    <label>Notes</label>
+    <textarea name="notes">{{ form.get('notes', '') }}</textarea>
+
+    <button type="submit" class="btn">Save Appointment</button>
+    <a href="{{ url_for('appointments.list_appointments') }}" class="btn btn-secondary">Cancel</a>
+</form>
+
+<script>
+    // Recalculate the subtotal and total duration whenever a service is picked.
+    var boxes = document.querySelectorAll('.service-box');
+    function updateSummary() {
+        var price = 0;
+        var minutes = 0;
+        boxes.forEach(function (box) {
+            if (box.checked) {
+                price += parseFloat(box.dataset.price);
+                minutes += parseInt(box.dataset.duration, 10);
+            }
+        });
+        document.getElementById('subtotal').textContent = '\u20B1' + price.toFixed(2);
+        document.getElementById('duration').textContent = minutes + ' min';
+    }
+    boxes.forEach(function (box) { box.addEventListener('change', updateSummary); });
+    updateSummary();
+</script>
+{% endblock %}

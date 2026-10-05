@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Bill{% endblock %}
+{% block content %}
+<h1>Bill</h1>
+
+<div class="card">
+    <p><strong>Customer:</strong> {{ appointment.customer.first_name }} {{ appointment.customer.last_name }}</p>
+    <p><strong>Staff:</strong> {{ appointment.staff.full_name }}</p>
+    <p>
+        <strong>Appointment:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }}
+        at {{ appointment.appointment_time.strftime("%H:%M") }}
+        &ndash; <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span>
+    </p>
+    {% if has_payment %}
+    <p><strong>Payment:</strong> a payment is already recorded for this appointment.</p>
+    {% endif %}
+</div>
+
+{% if appointment.status is not eq 'completed' %}
+<p><em>The services on this appointment aren't all finished yet, so this bill can still change.</em></p>
+{% endif %}
+
+{% if errors %}
+<ul class="flash-messages">
+    {% for e in errors %}
+    <li class="flash-error">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Services</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Service</th>
+            <th>Duration</th>
+            <th>Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in links %}
+        <tr>
+            <td>{{ l.service.name }}</td>
+            <td>{{ l.service.duration_minutes }} min</td>
+            <td>&#8369;{{ "%.2f"|format(l.price_at_booking) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No services on this appointment.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Discount and additional charges</h2>
+<form method="get" class="search-form" style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
+    <div>
+        <label for="discount_rate" style="display:block; font-weight:600; margin-bottom:4px;">Discount rate (%)</label>
+        <input type="number" id="discount_rate" name="discount_rate" min="0" max="100" step="0.01"
+               placeholder="e.g. 10" value="{{ rate_raw }}">
+    </div>
+    <div>
+        <label for="additional_charge" style="display:block; font-weight:600; margin-bottom:4px;">Additional charge (&#8369;)</label>
+        <input type="number" id="additional_charge" name="additional_charge" min="0" step="0.01"
+               placeholder="e.g. 50" value="{{ extra_raw }}">
+    </div>
+    <div>
+        <label for="additional_label" style="display:block; font-weight:600; margin-bottom:4px;">Description (optional)</label>
+        <input type="text" id="additional_label" name="additional_label"
+               placeholder="e.g. Hair serum" value="{{ extra_label }}">
+    </div>
+    <button type="submit">Recalculate</button>
+</form>
+
+<h2>Total</h2>
+<table class="data-table">
+    <tbody>
+        <tr>
+            <td>Subtotal</td>
+            <td>&#8369;{{ "%.2f"|format(bill.subtotal) }}</td>
+        </tr>
+        <tr>
+            <td>Discount ({{ "%g"|format(bill.discount_rate|float) }}%)</td>
+            <td>&minus;&#8369;{{ "%.2f"|format(bill.discount) }}</td>
+        </tr>
+        <tr>
+            <td>Additional charges{% if extra_label %} ({{ extra_label }}){% endif %}</td>
+            <td>+&#8369;{{ "%.2f"|format(bill.additional) }}</td>
+        </tr>
+        <tr style="background:#e8f5e9;">
+            <td style="font-size:1.3rem; font-weight:700; text-transform:none;">Total amount due</td>
+            <td style="font-size:1.3rem; font-weight:700;">&#8369;{{ "%.2f"|format(bill.total) }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="{{ url_for('payments.new_payment', appointment_id=appointment.appointment_id, discount_rate=bill.discount_rate, additional_charge=bill.additional) }}" class="btn">Record payment</a>
+    <a href="{{ url_for('billing.index') }}" class="btn btn-secondary">Back to Billing</a>
+</p>
+{% endblock %}

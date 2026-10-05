@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Process Appointment{% endblock %}
+{% block content %}
+<h1>Process Appointment</h1>
+
+<div class="card">
+    <h2>Appointment</h2>
+    <p><strong>Date:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }}
+       at {{ appointment.appointment_time.strftime("%H:%M") }}</p>
+    <p><strong>Status:</strong>
+       <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span></p>
+    <p><strong>Notes:</strong> {{ appointment.notes or "—" }}</p>
+</div>
+
+<div class="card">
+    <h2>Verification</h2>
+    <p><strong>Customer:</strong> {{ appointment.customer.first_name }} {{ appointment.customer.last_name }}
+       ({{ appointment.customer.contact_number or "no contact number" }}) &ndash;
+       {% if appointment.customer.status is eq 'active' %}active{% else %}<strong>inactive</strong>{% endif %}</p>
+    <p><strong>Assigned staff:</strong> {{ appointment.staff.full_name }}
+       ({{ appointment.staff.specialization or appointment.staff.position or "Staff" }}) &ndash;
+       {{ appointment.staff.status.replace("_", " ") }}</p>
+
+    {% if problems %}
+    <ul class="flash-messages">
+        {% for p in problems %}
+        <li class="flash-error">{{ p }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Customer and staff verified. Ready to start.</p>
+    {% endif %}
+</div>
+
+<h2>Requested services</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Service</th>
+            <th>Duration</th>
+            <th>Price</th>
+            <th>Progress</th>
+            <th>Started</th>
+            <th>Completed</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.service.name }}</td>
+            <td>{{ row.service.duration_minutes }} min</td>
+            <td>&#8369;{{ "%.2f"|format(row.price) }}</td>
+            <td>
+                {% if row.state is eq 'completed' %}Completed{% elif row.state is eq 'in_progress' %}In progress{% else %}Not started{% endif %}
+            </td>
+            <td>{{ row.transaction.started_at.strftime("%H:%M") if row.transaction and row.transaction.started_at else "—" }}</td>
+            <td>
+                {% if row.transaction and row.transaction.completed_at %}
+                    {{ row.transaction.completed_at.strftime("%H:%M") }}
+                    {% if row.minutes is not none %}({{ row.minutes }} min){% endif %}
+                {% else %}—{% endif %}
+            </td>
+            <td class="actions-cell">
+                {% if row.state is eq 'not_started' and can_start %}
+                <form method="post" action="{{ url_for('processing.start_service', appointment_id=appointment.appointment_id, service_id=row.service.service_id) }}" style="display:inline">
+                    <button type="submit" class="link-btn">Start service</button>
+                </form>
+                {% elif row.state is eq 'in_progress' and can_finish %}
+                <form method="post" action="{{ url_for('processing.complete_service', appointment_id=appointment.appointment_id, service_id=row.service.service_id) }}" style="display:inline">
+                    <button type="submit" class="link-btn">Complete service</button>
+                </form>
+                {% else %}—{% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">This appointment has no services.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><strong>Total:</strong> &#8369;{{ "%.2f"|format(total) }}</p>
+
+<a href="{{ url_for('processing.index') }}" class="btn btn-secondary">Back to Service Processing</a>
+{% endblock %}

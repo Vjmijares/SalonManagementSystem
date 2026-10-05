@@ -102,4 +102,103 @@ main { padding: 24px; }
 .flash-messages { margin-bottom: 16px; }
 .flash { padding: 10px 14px; border-radius: 4px; margin-bottom: 8px; font-size: 14px; }
 .flash-success { background: #e3f5e6; color: #1e6b2e; }
-.flash-error { background: #f5e3e3; color: #8a1e1e; }
+.flash-error {
+    background: #f5e3e3;
+    color: #8a1e1e;
+
+    Add this to assets/css/style.css so flash messages are visible and color-coded (errors in red, success in green): .flash-messages {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 16px 0;
+    }
+
+    .flash-messages li {
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+
+    .flash-error {
+        background: #fdecea;
+        color: #b3261e;
+        border: 1px solid #f5c6cb;
+    }
+
+    .flash-success {
+        background: #e8f5e9;
+        color: #1e7e34;
+        border: 1px solid #c3e6cb;
+    }
+
+    .cal-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+        flex-wrap: wrap;
+    }
+
+    .cal-title {
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .cal-switch {
+        margin-left: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    .calendar-table td {
+        vertical-align: top;
+        min-width: 120px;
+        height: 48px;
+    }
+
+    .calendar-table .cal-hour {
+        width: 60px;
+        min-width: 60px;
+        color: #666;
+        font-weight: 600;
+    }
+
+    .cal-today {
+        background: #e8f5e9;
+    }
+
+    .cal-appt {
+        border-left: 4px solid #2e5233;
+        background: #f1f7f2;
+        padding: 4px 6px;
+        margin-bottom: 4px;
+        border-radius: 3px;
+        font-size: 0.85rem;
+    }
+
+    .cal-appt.cal-pending {
+        border-left-color: #e0a800;
+        background: #fff8e1;
+    }
+
+    .cal-appt.cal-confirmed {
+        border-left-color: #2e7d32;
+        background: #e8f5e9;
+    }
+
+    .cal-appt.cal-completed {
+        border-left-color: #1565c0;
+        background: #e3f2fd;
+    }
+
+    .cal-appt.cal-cancelled {
+        border-left-color: #b3261e;
+        background: #fdecea;
+        opacity: 0.7;
+    }
+
+    .cal-appt.cal-no_show {
+        border-left-color: #6d4c41;
+        background: #efebe9;
+        opacity: 0.7;
+    }

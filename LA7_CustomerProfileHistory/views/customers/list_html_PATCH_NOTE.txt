@@ -1,0 +1,12 @@
+In your existing views/customers/list.html, find the Actions column
+(where "Edit" and "Deactivate" are) and add a "View" link before them:
+
+    <td>
+      <a href="{{ url_for('customers.customer_profile', customer_id=c.customer_id) }}">View</a>
+      <a href="{{ url_for('customers.edit_customer', customer_id=c.customer_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('customers.toggle_status', customer_id=c.customer_id) }}" style="display:inline">
+        <button type="submit" class="link-btn">
+          {{ "Deactivate" if c.status == "active" else "Reactivate" }}
+        </button>
+      </form>
+    </td>

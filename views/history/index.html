@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Customer Service History{% endblock %}
+{% block content %}
+<h1>Customer Service History</h1>
+<p>Recorded automatically every time a payment is saved.</p>
+
+<form method="get" class="search-form">
+    <input type="text" name="q" placeholder="Customer, service, or staff" value="{{ q }}">
+    <select name="status">
+        <option value="">All payment statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if status is eq s %}selected{% endif %}>{{ s|capitalize }}</option>
+        {% endfor %}
+    </select>
+    <label for="date_from">From</label>
+    <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+    <label for="date_to">To</label>
+    <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+    <button type="submit">Search</button>
+    <a href="{{ url_for('history.index') }}" class="btn btn-secondary">Clear</a>
+</form>
+
+<p>
+    <strong>Visits:</strong> {{ totals.visits }} &nbsp;|&nbsp;
+    <strong>Total paid:</strong> &#8369;{{ "%.2f"|format(totals.total_paid) }} &nbsp;|&nbsp;
+    <strong>Unpaid:</strong> {{ totals.unpaid }}
+</p>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Services</th>
+            <th>Staff</th>
+            <th>Amount</th>
+            <th>Payment Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.service_date.strftime('%b %d, %Y') }}</td>
+            <td><a href="{{ url_for('history.customer_history', customer_id=r.customer_id) }}">{{ r.customer_name }}</a></td>
+            <td>{{ r.services }}</td>
+            <td>{{ r.staff_name or "-" }}</td>
+            <td>&#8369;{{ "%.2f"|format(r.amount) }}</td>
+            <td><span class="badge badge-{{ r.payment_status }}">{{ r.payment_status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No service history yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<form method="post" action="{{ url_for('history.sync') }}" style="margin-top:15px;">
+    <button type="submit" class="btn btn-secondary">Sync older payments</button>
+    <small>Use once to add payments recorded before Lab 20.</small>
+</form>
+{% endblock %}

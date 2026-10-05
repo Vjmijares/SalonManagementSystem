@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ receipt.receipt_number }}{% endblock %}
+{% block content %}
+<style>
+  .receipt { max-width: 420px; margin: 16px auto; padding: 20px 24px; background: #fff;
+             border: 1px solid #ccc; font-family: "Courier New", monospace; color: #000; }
+  .receipt h1 { text-align: center; font-size: 1.3rem; margin: 0 0 4px; }
+  .receipt .sub { text-align: center; margin: 0 0 12px; }
+  .receipt hr { border: 0; border-top: 1px dashed #666; margin: 10px 0; }
+  .receipt table { width: 100%; border-collapse: collapse; }
+  .receipt td { padding: 2px 0; border: 0; background: none; vertical-align: top; }
+  .receipt td.amt { text-align: right; white-space: nowrap; }
+  .receipt .total td { font-weight: 700; font-size: 1.1rem; }
+  .receipt .thanks { text-align: center; margin: 12px 0 0; }
+  .receipt-actions { text-align: center; margin: 16px 0; }
+  @media print {
+    header.topbar, .no-print, .flash-messages { display: none !important; }
+    body { background: #fff; }
+    .receipt { border: 0; max-width: none; margin: 0; }
+  }
+</style>
+
+<div class="receipt">
+    <h1>OFFICIAL RECEIPT</h1>
+    <p class="sub">Salon Management System</p>
+    <hr>
+
+    <table>
+        <tr><td>Receipt No.</td><td class="amt"><strong>{{ receipt.receipt_number }}</strong></td></tr>
+        <tr><td>Date</td><td class="amt">{{ payment.payment_date.strftime("%Y-%m-%d %I:%M %p") }}</td></tr>
+        <tr><td>Customer</td><td class="amt">{{ appointment.customer.first_name }} {{ appointment.customer.last_name }}</td></tr>
+        <tr><td>Staff</td><td class="amt">{{ appointment.staff.full_name }}</td></tr>
+        <tr><td>Appointment</td><td class="amt">{{ appointment.appointment_date.strftime("%Y-%m-%d") }}</td></tr>
+    </table>
+    <hr>
+
+    <table>
+        {% for l in services %}
+        <tr>
+            <td>{{ l.service.name }}</td>
+            <td class="amt">&#8369;{{ "{:,.2f}".format(l.price_at_booking) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <hr>
+
+    <table>
+        <tr><td>Subtotal</td><td class="amt">&#8369;{{ "{:,.2f}".format(payment.subtotal) }}</td></tr>
+        <tr><td>Discount</td><td class="amt">&minus;&#8369;{{ "{:,.2f}".format(payment.discount) }}</td></tr>
+        {% if additional > 0 %}
+        <tr><td>Additional charges</td><td class="amt">+&#8369;{{ "{:,.2f}".format(additional) }}</td></tr>
+        {% endif %}
+        <tr class="total"><td>TOTAL</td><td class="amt">&#8369;{{ "{:,.2f}".format(payment.total_amount) }}</td></tr>
+    </table>
+    <hr>
+
+    <table>
+        <tr><td>Amount paid</td><td class="amt">&#8369;{{ "{:,.2f}".format(payment.amount_paid) }}</td></tr>
+        <tr><td>Change</td><td class="amt">&#8369;{{ "{:,.2f}".format(payment.change_due) }}</td></tr>
+        <tr><td>Payment method</td><td class="amt">{{ method_label }}</td></tr>
+    </table>
+    <hr>
+
+    <p class="thanks">Thank you for visiting!</p>
+</div>
+
+<div class="receipt-actions no-print">
+    <button type="button" class="btn" onclick="window.print()">Print receipt</button>
+    <a href="{{ url_for('payments.index') }}" class="btn btn-secondary">Back to Payments</a>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Staff Profile{% endblock %}
+{% block content %}
+<h1>Staff Profile</h1>
+
+<div class="card">
+  <h2>Personal Information</h2>
+  <p><strong>Name:</strong> {{ staff.full_name }}</p>
+  <p><strong>Position:</strong> {{ staff.position or "—" }}</p>
+  <p><strong>Specialization:</strong> {{ staff.specialization or "—" }}</p>
+  <p><strong>Contact Number:</strong> {{ staff.contact_number or "—" }}</p>
+  <p><strong>Email:</strong> {{ staff.email or "—" }}</p>
+  <p><strong>Hire Date:</strong> {{ staff.hire_date.strftime("%Y-%m-%d") if staff.hire_date else "—" }}</p>
+  <p><strong>Status:</strong> <span class="badge badge-{{ staff.status }}">{{ staff.status.replace("_", " ") }}</span></p>
+</div>
+
+<h2>Working Schedule</h2>
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Working?</th>
+      <th>Start Time</th>
+      <th>End Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for day, entry in schedule_rows %}
+    <tr>
+      <td>{{ day }}</td>
+      <td>{{ "Yes" if entry and entry.is_working else "No" }}</td>
+      <td>{{ entry.start_time.strftime("%H:%M") if entry and entry.start_time else "—" }}</td>
+      <td>{{ entry.end_time.strftime("%H:%M") if entry and entry.end_time else "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{{ url_for('staff.edit_schedule', staff_id=staff.staff_id) }}" class="btn">Edit Schedule</a>
+<a href="{{ url_for('staff.list_staff') }}" class="btn btn-secondary">Back to Staff</a>
+{% endblock %}

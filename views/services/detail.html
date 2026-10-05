@@ -1,0 +1,38 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ service.name }} - Salon Management System{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h2>{{ service.name }}</h2>
+    <a class="btn" href="{{ url_for('services.list_services') }}">Back to Services</a>
+</section>
+
+<table class="data-table">
+    <tbody>
+        <tr>
+            <th>Category</th>
+            <td>{{ service.category.name }}</td>
+        </tr>
+        <tr>
+            <th>Description</th>
+            <td>{{ service.description or "-" }}</td>
+        </tr>
+        <tr>
+            <th>Duration</th>
+            <td>{{ service.duration_minutes }} min</td>
+        </tr>
+        <tr>
+            <th>Price</th>
+            <td>P{{ "%.2f"|format(service.price) }}</td>
+        </tr>
+        <tr>
+            <th>Status</th>
+            <td><span class="badge badge-{{ service.status }}">{{ service.status }}</span></td>
+        </tr>
+    </tbody>
+</table>
+
+<p style="margin-top: 1rem;">
+    <a href="{{ url_for('services.edit_service', service_id=service.service_id) }}" class="btn btn-primary">Edit Service</a>
+</p>
+{% endblock %}

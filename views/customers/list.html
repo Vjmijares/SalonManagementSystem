@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+
+<div class="toolbar">
+  <form method="get" class="search-form">
+    <input type="text" name="q" placeholder="Search name, phone, email..." value="{{ q }}">
+    <select name="status">
+      <option value="" {% if status == "" %}selected{% endif %}>All statuses</option>
+      <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <a class="btn" href="{{ url_for('customers.add_customer') }}">+ Add Customer</a>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Contact Number</th>
+      <th>Email</th>
+      <th>Address</th>
+      <th>Date Registered</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in customers %}
+    <tr>
+      <td>{{ c.first_name }} {{ c.last_name }}</td>
+      <td>{{ c.contact_number }}</td>
+      <td>{{ c.email or "—" }}</td>
+      <td>{{ c.address or "—" }}</td>
+      <td>{{ c.date_registered.strftime("%Y-%m-%d") }}</td>
+      <td><span class="badge badge-{{ c.status }}">{{ c.status }}</span></td>
+      <td>
+        <a href="{{ url_for('customers.edit_customer', customer_id=c.customer_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('customers.toggle_status', customer_id=c.customer_id) }}" style="display:inline">
+          <button type="submit" class="link-btn">
+            {{ "Deactivate" if c.status == "active" else "Reactivate" }}
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No customers found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

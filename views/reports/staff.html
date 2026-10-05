@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Staff Performance Report{% endblock %}
+{% block content %}
+<style>
+  .report-summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .report-summary div { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 8px 14px; }
+  .report-summary strong { display: block; font-size: 1.3rem; }
+  .report-meta { color: #555; font-size: 0.9rem; }
+  .num { text-align: right; }
+  .muted { color: #888; }
+  @media print {
+    header.topbar, .no-print, .flash-messages { display: none !important; }
+    body { background: #fff; }
+    .data-table th, .data-table td { border: 1px solid #999; }
+  }
+</style>
+
+{% include "reports/_tabs.html" %}
+
+<h1>Staff Performance Report</h1>
+<h2>
+  {% if period[0] and period[1] %}{{ period[0].strftime('%b %d, %Y') }} &ndash; {{ period[1].strftime('%b %d, %Y') }}
+  {% elif period[0] %}From {{ period[0].strftime('%b %d, %Y') }}
+  {% elif period[1] %}Up to {{ period[1].strftime('%b %d, %Y') }}
+  {% else %}All time{% endif %}
+</h2>
+
+<form method="get" class="search-form no-print">
+  <label for="date_from">From</label>
+  <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+  <label for="date_to">To</label>
+  <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+  <button type="submit">Generate</button>
+  <a href="{{ url_for('reports.staff_performance') }}" class="btn btn-secondary">Clear</a>
+</form>
+
+<div class="report-summary">
+  <div>Revenue generated<strong>&#8369;{{ "{:,.2f}".format(totals.revenue) }}</strong></div>
+  <div>Services performed<strong>{{ totals.services }}</strong></div>
+  <div>Completed<strong>{{ totals.completed }}</strong></div>
+  <div>Cancelled<strong>{{ totals.cancelled }}</strong></div>
+  <div>No-shows<strong>{{ totals.no_show }}</strong></div>
+  <div>Top performer<strong>{{ top.name if top else "-" }}</strong></div>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Staff</th>
+      <th>Specialization</th>
+      <th class="num">Services performed</th>
+      <th class="num">Revenue generated</th>
+      <th class="num">Appointments</th>
+      <th class="num">Completed</th>
+      <th class="num">Cancelled</th>
+      <th class="num">No-shows</th>
+      <th class="num">Completion rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.rank }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.specialization }}</td>
+      <td class="num">{{ r.services }}</td>
+      <td class="num">&#8369;{{ "{:,.2f}".format(r.revenue) }}</td>
+      <td class="num">{{ r.appointments }}</td>
+      <td class="num">{{ r.completed }}</td>
+      <td class="num">{{ r.cancelled }}</td>
+      <td class="num">{{ r.no_show }}</td>
+      <td class="num">{% if r.rate is none %}<span class="muted">-</span>{% else %}{{ "%.1f"|format(r.rate) }}%{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No staff registered yet.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if rows %}
+  <tfoot>
+    <tr>
+      <th></th>
+      <th>Total</th>
+      <th></th>
+      <th class="num">{{ totals.services }}</th>
+      <th class="num">&#8369;{{ "{:,.2f}".format(totals.revenue) }}</th>
+      <th class="num">{{ totals.appointments }}</th>
+      <th class="num">{{ totals.completed }}</th>
+      <th class="num">{{ totals.cancelled }}</th>
+      <th class="num">{{ totals.no_show }}</th>
+      <th></th>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+
+<p class="report-meta">
+  Services performed = service transactions the staff member completed in Processing.
+  Revenue generated = booked prices of services in the staff member's paid appointments.
+  Completion rate = completed &divide; all appointments assigned.<br>
+  Generated {{ generated_at.strftime('%b %d, %Y %I:%M %p') }}
+</p>
+
+<p class="no-print">
+  <button type="button" class="btn" onclick="window.print()">Print report</button>
+</p>
+{% endblock %}

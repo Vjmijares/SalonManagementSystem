@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Service Processing{% endblock %}
+{% block content %}
+<h1>Service Processing</h1>
+
+<h2>Appointments waiting to be processed</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Customer</th>
+            <th>Staff</th>
+            <th>Services</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for a in waiting %}
+        <tr>
+            <td>{{ a.appointment_date.strftime("%Y-%m-%d") }}</td>
+            <td>{{ a.appointment_time.strftime("%H:%M") }}</td>
+            <td>{{ a.customer.first_name }} {{ a.customer.last_name }}</td>
+            <td>{{ a.staff.full_name }}</td>
+            <td>{% for asvc in a.appointment_services %}{{ asvc.service.name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            <td><span class="badge badge-{{ a.status }}">{{ a.status.replace("_", " ") }}</span></td>
+            <td class="actions-cell">
+                <a href="{{ url_for('processing.process_appointment', appointment_id=a.appointment_id) }}">Process</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No appointments waiting.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Recent service transactions</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Staff</th>
+            <th>Started</th>
+            <th>Completed</th>
+            <th>Minutes</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in recent %}
+        <tr>
+            <td>{{ t.customer }}</td>
+            <td>{{ t.service }}</td>
+            <td>{{ t.staff }}</td>
+            <td>{{ t.started_at.strftime("%Y-%m-%d %H:%M") if t.started_at else "—" }}</td>
+            <td>{{ t.completed_at.strftime("%Y-%m-%d %H:%M") if t.completed_at else "—" }}</td>
+            <td>{{ t.minutes if t.minutes is not none else "—" }}</td>
+            <td><span class="badge badge-{{ t.status }}">{{ t.status.replace("_", " ") }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No service transactions recorded yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

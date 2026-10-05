@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Customer Report{% endblock %}
+{% block content %}
+<style>
+  .report-summary { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .report-summary div { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 8px 14px; }
+  .report-summary strong { display: block; font-size: 1.3rem; }
+  .report-meta { color: #555; font-size: 0.9rem; }
+  .num { text-align: right; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.85rem; border: 1px solid; }
+  .tag-new { color: #1565c0; border-color: #90caf9; }
+  .tag-returning { color: #2e7d32; border-color: #a5d6a7; }
+  @media print {
+    header.topbar, .no-print, .flash-messages { display: none !important; }
+    body { background: #fff; }
+    .data-table th, .data-table td { border: 1px solid #999; }
+  }
+</style>
+
+{% include "reports/_tabs.html" %}
+
+<h1>Customer Report</h1>
+<h2>
+  {% if period[0] and period[1] %}{{ period[0].strftime('%b %d, %Y') }} &ndash; {{ period[1].strftime('%b %d, %Y') }}
+  {% elif period[0] %}From {{ period[0].strftime('%b %d, %Y') }}
+  {% elif period[1] %}Up to {{ period[1].strftime('%b %d, %Y') }}
+  {% else %}All time{% endif %}
+</h2>
+
+<form method="get" class="search-form no-print">
+  <label for="date_from">From</label>
+  <input type="date" id="date_from" name="date_from" value="{{ date_from }}">
+  <label for="date_to">To</label>
+  <input type="date" id="date_to" name="date_to" value="{{ date_to }}">
+  <select name="sort">
+    {% for key, label in [("visits", "Most frequent first"), ("spending", "Highest spending first"), ("recent", "Most recent visit first")] %}
+    <option value="{{ key }}" {% if sort is eq key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Generate</button>
+  <a href="{{ url_for('reports.customers') }}" class="btn btn-secondary">Clear</a>
+</form>
+
+<div class="report-summary">
+  <div>Customers served<strong>{{ summary.served }}</strong></div>
+  <div>New customers<strong>{{ summary.new }}</strong></div>
+  <div>Returning customers<strong>{{ summary.returning }}</strong></div>
+  <div>New registrations<strong>{{ summary.registrations }}</strong></div>
+  <div>Total spending<strong>&#8369;{{ "{:,.2f}".format(summary.spent) }}</strong></div>
+  <div>Avg. per customer<strong>&#8369;{{ "{:,.2f}".format(summary.average) }}</strong></div>
+</div>
+
+<div class="report-summary">
+  <div>Most frequent customer<strong>{{ most_frequent.name ~ " (" ~ most_frequent.visits ~ " visit" ~ "s)" if most_frequent else "No repeat visits yet" }}</strong></div>
+  <div>Top spender<strong>{{ top_spender.name ~ " (₱" ~ "{:,.2f}".format(top_spender.spent) ~ ")" if top_spender else "-" }}</strong></div>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Customer</th>
+      <th>Contact</th>
+      <th>Type</th>
+      <th class="num">Visits</th>
+      <th class="num">Total spent</th>
+      <th class="num">Avg. per visit</th>
+      <th>First visit</th>
+      <th>Last visit</th>
+      <th class="no-print">Service history</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.rank }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.contact }}</td>
+      <td><span class="tag tag-{{ r.kind|lower }}">{{ r.kind }}</span></td>
+      <td class="num">{{ r.visits }}</td>
+      <td class="num">&#8369;{{ "{:,.2f}".format(r.spent) }}</td>
+      <td class="num">&#8369;{{ "{:,.2f}".format(r.average) }}</td>
+      <td>{{ r.first_visit.strftime('%b %d, %Y') }}</td>
+      <td>{{ r.last_visit.strftime('%b %d, %Y') }}</td>
+      <td class="no-print"><a href="{{ url_for('history.customer_history', customer_id=r.customer_id) }}">View history</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No customer visits in this period.</td></tr>
+    {% endfor %}
+  </tbody>
+  {% if rows %}
+  <tfoot>
+    <tr>
+      <th></th>
+      <th>Total</th>
+      <th></th>
+      <th></th>
+      <th class="num">{{ summary.visits }}</th>
+      <th class="num">&#8369;{{ "{:,.2f}".format(summary.spent) }}</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th class="no-print"></th>
+    </tr>
+  </tfoot>
+  {% endif %}
+</table>
+
+<p class="report-meta">
+  Visit = a completed appointment. New = the customer's first visit is in this period and they have no other visit yet.
+  Returning = the customer has 2 or more visits up to the end of this period.
+  Spending = amounts actually paid (after discounts and extra charges).
+  {{ summary.no_visits }} registered customer(s) had no visits in this period.<br>
+  Generated {{ generated_at.strftime('%b %d, %Y %I:%M %p') }}
+</p>
+
+<p class="no-print">
+  <button type="button" class="btn" onclick="window.print()">Print report</button>
+</p>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Daily Appointment Report - {{ report_date.strftime('%b %d, %Y') }}{% endblock %}
+{% block content %}
+<style>
+    .report-nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .report-summary {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+    }
+
+        .report-summary div {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px 14px;
+        }
+
+        .report-summary strong {
+            display: block;
+            font-size: 1.3rem;
+        }
+
+    .report-meta {
+        color: #555;
+        font-size: 0.9rem;
+    }
+
+    @media print {
+        header.topbar, .no-print, .flash-messages {
+            display: none !important;
+        }
+
+        body {
+            background: #fff;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #999;
+        }
+    }
+</style>
+
+{% include "reports/_tabs.html" %}
+
+<h1>Daily Appointment Report</h1>
+<h2>{{ report_date.strftime('%A, %B %d, %Y') }}</h2>
+
+<div class="no-print">
+    <div class="report-nav">
+        <a class="btn btn-secondary" href="{{ url_for('reports.daily', date=prev_date.isoformat(), staff_id=staff_id, status=status) }}">&laquo; Previous day</a>
+        <a class="btn btn-secondary" href="{{ url_for('reports.daily', date=today.isoformat(), staff_id=staff_id, status=status) }}">Today</a>
+        <a class="btn btn-secondary" href="{{ url_for('reports.daily', date=next_date.isoformat(), staff_id=staff_id, status=status) }}">Next day &raquo;</a>
+    </div>
+
+    <form method="get" class="search-form">
+        <label for="date">Date</label>
+        <input type="date" id="date" name="date" value="{{ report_date.isoformat() }}">
+        <select name="staff_id">
+            <option value="">All staff</option>
+            {% for s in staff_list %}
+            <option value="{{ s.staff_id }}" {% if staff_id is eq (s.staff_id|string) %}selected{% endif %}>{{ s.full_name }}</option>
+            {% endfor %}
+        </select>
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for key in ["pending", "confirmed", "in_progress", "completed", "cancelled", "no_show"] %}
+            <option value="{{ key }}" {% if status is eq key %}selected{% endif %}>{{ key.replace("_", " ")|capitalize }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Generate</button>
+    </form>
+</div>
+
+<div class="report-summary">
+    <div>Total appointments<strong>{{ total }}</strong></div>
+    {% for name, n in counts %}
+    <div>{{ name.replace("_", " ")|capitalize }}<strong>{{ n }}</strong></div>
+    {% endfor %}
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Appointment No.</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Staff</th>
+            <th>Time</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.number }}</td>
+            <td>{{ r.customer }}</td>
+            <td>{{ r.services }}</td>
+            <td>{{ r.staff }}</td>
+            <td>{{ r.time }}</td>
+            <td><span class="badge badge-{{ r.status }}">{{ r.status.replace("_", " ") }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No appointments for this date.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="report-meta">Generated {{ generated_at.strftime('%b %d, %Y %I:%M %p') }}</p>
+
+<p class="no-print">
+    <button type="button" class="btn" onclick="window.print()">Print report</button>
+</p>
+{% endblock %}
