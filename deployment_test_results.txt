@@ -1,0 +1,26 @@
+EL KALBO SALON MANAGEMENT SYSTEM - DEPLOYMENT TEST
+Server: http://127.0.0.1:8080    Tested on: 2026-11-02 01:40
+==============================================================================
+
+Application
+  [PASS] Login page opens (HTTP 200)
+  [PASS] Pages are protected: not logged in -> sent to login
+  [PASS] Design (theme.css) loads (HTTP 200)
+  [PASS] Wrong password is refused
+
+Database, user accounts and access permissions
+  Type each account's password (hidden). Press Enter to skip an account.
+
+  [PASS] Administrator 'admin' logged in; dashboard loads from the database
+  [PASS] Administrator permissions correct: allowed Appointments, Billing, Customers, Payments, Reports, Services, Staff, Users
+  [PASS] Manager 'manager1' logged in; dashboard loads from the database
+  [PASS] Manager permissions correct: allowed Reports, Services, Staff
+  [PASS] Receptionist 'reception1' logged in; dashboard loads from the database
+  [PASS] Receptionist permissions correct: allowed Appointments, Customers
+  [PASS] Staff 'maria.santos' logged in; dashboard loads from the database
+  [PASS] Staff permissions correct: allowed own pages only
+  [PASS] Cashier 'cashier1' logged in; dashboard loads from the database
+  [PASS] Cashier permissions correct: allowed Billing, Payments
+
+==============================================================================
+RESULT: PASSED - El Kalbo is deployed and working.
