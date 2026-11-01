@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit Course" if course else "Add Course" }}{% endblock %}
+{% block content %}
+<style>
+  .course-form { max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+  .course-form label { font-weight: 600; margin-top: 10px; }
+  .course-form input, .course-form textarea {
+    width: 100%; padding: 8px 10px; font-size: 1rem; box-sizing: border-box;
+    border: 1px solid #bbb; border-radius: 4px; font-family: inherit;
+  }
+  .course-form textarea { resize: vertical; min-height: 80px; }
+  .course-form .hint { color: #777; font-size: 0.85rem; margin: 0; }
+  .course-form .buttons { display: flex; gap: 10px; margin-top: 16px; }
+</style>
+
+<h1>{{ "Edit Course" if course else "Add Course" }}</h1>
+
+<form method="post" class="course-form">
+    <label for="course_code">Course Code *</label>
+    <input type="text" id="course_code" name="course_code" maxlength="20" required
+           placeholder="e.g. BSIT"
+           value="{{ (form.get('course_code') if form else (course.course_code if course else '')) or '' }}">
+    <p class="hint">Short code, up to 20 characters. Saved in capital letters.</p>
+
+    <label for="course_name">Course Name *</label>
+    <input type="text" id="course_name" name="course_name" maxlength="150" required
+           placeholder="e.g. BS Information Technology"
+           value="{{ (form.get('course_name') if form else (course.course_name if course else '')) or '' }}">
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="3"
+              placeholder="Optional">{{ (form.get('description') if form else (course.description if course else '')) or '' }}</textarea>
+
+    <div class="buttons">
+        <button type="submit" class="btn">{{ "Update Course" if course else "Save Course" }}</button>
+        <a href="{{ url_for('courses.list_courses') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

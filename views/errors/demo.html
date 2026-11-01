@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Error Handling{% endblock %}
+{% block content %}
+<h1>Error Handling</h1>
+<p>Each button safely causes one kind of error, the same way a real module could, so you can see what the
+   user gets instead of a technical error. Nothing in the database is changed.
+   Technical details are written to <code>logs/errors.log</code> with the reference code shown.</p>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Error</th><th>Example</th><th>What the user sees</th><th>Try it</th></tr>
+  </thead>
+  <tbody>
+    {% for kind, name, example in demos %}
+    <tr>
+      <td><strong>{{ name }}</strong></td>
+      <td>{{ example }}</td>
+      <td>
+        {% if kind in ['input', 'transaction', 'duplicate'] %}Back to the form with a red message
+        {% else %}A friendly error page{% endif %}
+      </td>
+      <td>
+        {% if kind in ['input', 'transaction', 'duplicate'] %}
+        <form method="post" action="{{ url_for('errors.trigger', kind=kind) }}" style="display:inline">
+          <button type="submit" class="link-btn">Submit test form</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('errors.trigger', kind=kind) }}">Open test page</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

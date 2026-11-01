@@ -1,24 +1,138 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - Salon Management System{% endblock %}
-
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<section class="dashboard">
-    <h2>Salon Management Dashboard</h2>
+<style>
+  .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
+  .dash-card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 14px 16px; }
+  .dash-card .label { color: #555; font-size: 0.95rem; }
+  .dash-card .value { display: block; font-size: 2rem; font-weight: bold; margin: 4px 0; }
+  .dash-card .sub { color: #777; font-size: 0.85rem; }
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+  .dash-panel { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; }
+  .dash-panel h2 { margin: 0 0 8px; font-size: 1.2rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .dash-panel h2 a { font-size: 0.85rem; font-weight: normal; }
+  .num { text-align: right; }
+  .bar { border: 1px solid #a5d6a7; height: 10px; box-sizing: border-box; min-width: 80px; }
+  .bar span { display: block; height: 0; border-top: 8px solid #2e7d32; }
+  .alert-note { background: #fff8e1; border: 1px solid #ffe082; border-radius: 4px; padding: 8px 12px; margin-bottom: 14px; }
+  .muted { color: #777; }
+</style>
 
-    <div class="kpi-row">
-        <div class="kpi-card">
-            <span class="kpi-label">Customers</span>
-            <span class="kpi-value">{{ stats.customers }}</span>
-        </div>
-        <div class="kpi-card">
-            <span class="kpi-label">Appointments</span>
-            <span class="kpi-value">{{ stats.appointments_today }}</span>
-        </div>
-        <div class="kpi-card">
-            <span class="kpi-label">Today's Sales</span>
-            <span class="kpi-value">&#8369;{{ "%.2f"|format(stats.todays_sales) }}</span>
-        </div>
+<h1>El Kalbo Dashboard</h1>
+<p class="muted">{{ today.strftime('%A, %B %d, %Y') }}</p>
+
+{% if unpaid %}
+<p class="alert-note">
+  {{ unpaid }} completed appointment{{ "" if unpaid is eq 1 else "s" }} still waiting for payment.
+  <a href="{{ url_for('billing.index') }}">Go to Billing</a>
+</p>
+{% endif %}
+
+<div class="dash-cards">
+  <div class="dash-card">
+    <span class="label">Customers</span>
+    <span class="value">{{ cards.customers }}</span>
+    <span class="sub">{{ cards.new_customers }} new this month</span>
+  </div>
+  <div class="dash-card">
+    <span class="label">Appointments today</span>
+    <span class="value">{{ cards.appointments_today }}</span>
+    <span class="sub">{{ cards.completed_today }} completed</span>
+  </div>
+  <div class="dash-card">
+    <span class="label">Today's sales</span>
+    <span class="value">&#8369;{{ "{:,.2f}".format(cards.sales_today) }}</span>
+    <span class="sub">{{ cards.paid_today }} paid transaction{{ "" if cards.paid_today is eq 1 else "s" }}</span>
+  </div>
+</div>
+
+<div class="dash-panel">
+  <h2>Today's Appointment Schedule <a href="{{ url_for('reports.daily') }}">Daily report &raquo;</a></h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>Time</th><th>Appointment No.</th><th>Customer</th><th>Services</th><th>Staff</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for a in schedule %}
+      <tr>
+        <td>{{ a.time }}</td>
+        <td>{{ a.number }}</td>
+        <td>{{ a.customer }}</td>
+        <td>{{ a.services }}</td>
+        <td>{{ a.staff }}</td>
+        <td><span class="badge badge-{{ a.status }}">{{ a.status.replace("_", " ") }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No appointments scheduled for today.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-panel">
+    <h2>Popular Services <a href="{{ url_for('reports.sales') }}">Service sales &raquo;</a></h2>
+    <table class="data-table">
+      <thead><tr><th>Service</th><th class="num">Times sold</th><th class="num">Revenue</th><th></th></tr></thead>
+      <tbody>
+        {% for s in popular %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td class="num">{{ s.count }}</td>
+          <td class="num">&#8369;{{ "{:,.2f}".format(s.revenue) }}</td>
+          <td><div class="bar"><span style="width: {{ '%.1f'|format(s.bar) }}%;"></span></div></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No paid services yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dash-panel">
+    <h2>Staff Performance <a href="{{ url_for('reports.staff_performance') }}">Full report &raquo;</a></h2>
+    <table class="data-table">
+      <thead><tr><th>Staff</th><th class="num">Services done</th><th class="num">Revenue</th><th class="num">Today</th></tr></thead>
+      <tbody>
+        {% for s in staff_rows %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td class="num">{{ s.services }}</td>
+          <td class="num">&#8369;{{ "{:,.2f}".format(s.revenue) }}</td>
+          <td class="num">{{ s.today }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No staff registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="dash-panel">
+  <h2>Revenue Summary <a href="{{ url_for('reports.revenue') }}">Revenue report &raquo;</a></h2>
+  <div class="dash-cards">
+    {% for r in revenue %}
+    <div class="dash-card">
+      <span class="label">{{ r.label }}</span>
+      <span class="value">&#8369;{{ "{:,.2f}".format(r.total) }}</span>
+      <span class="sub">{{ r.count }} paid transaction{{ "" if r.count is eq 1 else "s" }}</span>
     </div>
-</section>
-{% endblock %}
+    {% endfor %}
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Last 7 days</th><th class="num">Revenue</th><th></th></tr></thead>
+    <tbody>
+      {% for d in last7 %}
+      <tr>
+        <td>{{ d.day }}</td>
+        <td class="num">&#8369;{{ "{:,.2f}".format(d.total) }}</td>
+        <td><div class="bar"><span style="width: {{ '%.1f'|format(d.bar) }}%;"></span></div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 
+<p class="muted">Sales and revenue = amounts actually paid, dated by the appointment date (same rule as the Reports module).</p>
+{% endblock %}

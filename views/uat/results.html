@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Acceptance Results{% endblock %}
+{% block content %}
+<style>
+  .verdict { border-radius: 10px; padding: 18px 22px; margin: 14px 0 22px; border: 1px solid; }
+  .verdict.yes { background: #E3F1EA; border-color: #BFDCCB; color: #1F5A40; }
+  .verdict.no { background: #FBF0D9; border-color: #EED7A6; color: #6E4A00; }
+  .verdict strong { font-size: 1.35rem; display: block; margin-bottom: 4px; }
+  .verdict ul { margin: 6px 0 0 18px; padding: 0; }
+  .ok { color: #2F7356; font-weight: 700; }
+  .bad { color: #B3304A; font-weight: 700; }
+  .comments { white-space: pre-line; }
+</style>
+
+<h1>User Acceptance Test Results</h1>
+<p class="muted">El Kalbo Salon Management System. Ratings: 1 Strongly disagree, 5 Strongly agree.
+   Pass mark: {{ "%.1f"|format(pass_mark) }} on every criterion.</p>
+
+<div class="verdict {{ 'yes' if accepted else 'no' }}">
+  {% if accepted %}
+  <strong>Accepted</strong>
+  All five roles evaluated the system, every participant accepted it, and every criterion met the pass mark.
+  {% else %}
+  <strong>Not yet accepted</strong>
+  <ul>{% for r in reasons %}<li>{{ r }}</li>{% else %}<li>No evaluations yet.</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+
+<div class="report-summary">
+  <div>Participants<strong>{{ responses|length }}</strong></div>
+  <div>Overall average<strong>{{ "%.2f"|format(overall) if overall is not none else "-" }} / 5</strong></div>
+  <div>Tasks completed<strong>{{ tasks_passed }}/{{ tasks_total }}{% if task_rate is not none %} ({{ task_rate }}%){% endif %}</strong></div>
+</div>
+
+<h2>Results by criterion</h2>
+<table class="data-table">
+  <thead><tr><th>Criterion</th><th>Statement</th><th class="num">Average</th><th>Result</th></tr></thead>
+  <tbody>
+    {% for c in criteria %}
+    <tr>
+      <td><strong>{{ c.label }}</strong></td>
+      <td>{{ c.statement }}</td>
+      <td class="num">{{ "%.2f"|format(c.avg) if c.avg is not none else "-" }}</td>
+      <td>{% if c.avg is none %}-{% elif c.passed %}<span class="ok">Pass</span>{% else %}<span class="bad">Below pass mark</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Results by participant role</h2>
+<table class="data-table">
+  <thead><tr><th>Role</th><th class="num">Participants</th><th class="num">Average</th><th class="num">Tasks completed</th><th class="num">Accepted</th></tr></thead>
+  <tbody>
+    {% for r in roles %}
+    <tr>
+      <td>{{ r.label }}</td>
+      <td class="num">{{ r.count }}</td>
+      <td class="num">{{ "%.2f"|format(r.avg) if r.avg is not none else "-" }}</td>
+      <td class="num">{{ r.tasks }}</td>
+      <td class="num">{% if r.count %}{{ r.accepted }}/{{ r.count }}{% else %}<span class="bad">not evaluated</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Individual evaluations</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Participant</th><th>Role</th><th class="num">Func.</th><th class="num">Usab.</th><th class="num">Accu.</th>
+        <th class="num">Secu.</th><th class="num">Perf.</th><th class="num">Reli.</th><th class="num">Tasks</th><th>Accepts</th><th>Comments</th></tr>
+  </thead>
+  <tbody>
+    {% for r in responses %}
+    <tr>
+      <td>{{ r.participant_name }}<br><small class="muted">{{ r.created_at.strftime('%Y-%m-%d') }}</small></td>
+      <td>{{ r.role_name }}</td>
+      <td class="num">{{ r.functionality }}</td><td class="num">{{ r.usability }}</td><td class="num">{{ r.accuracy }}</td>
+      <td class="num">{{ r.security }}</td><td class="num">{{ r.performance }}</td><td class="num">{{ r.reliability }}</td>
+      <td class="num">{{ r.tasks_passed }}/{{ r.tasks_total }}</td>
+      <td>{% if r.accepted %}<span class="ok">Yes</span>{% else %}<span class="bad">No</span>{% endif %}</td>
+      <td class="comments">{{ r.comments or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="11">No evaluations yet. Ask each participant to log in and open Acceptance Test.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="no-print"><button type="button" class="btn" onclick="window.print()">Print results</button></p>
+{% endblock %}

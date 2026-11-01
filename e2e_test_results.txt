@@ -1,0 +1,37 @@
+EL KALBO SALON MANAGEMENT SYSTEM - END-TO-END TEST RESULT
+Run on: 2026-11-01 23:53
+Scenario: A customer registers in the system, books a haircut with an available
+stylist, arrives at the salon, receives the service, pays the bill, receives a
+receipt, and the transaction appears in the reports.
+====================================================================================================
+#   Who             Action                                           Result
+----------------------------------------------------------------------------------------------------
+1   Receptionist    Registers customer Juan Dela Cruz (0917 123 4567) Saved as customer #2
+2   Receptionist    Checks stylists free on 2026-11-02 10:00         Available: Ana Reyes (Rosa on leave is blocked)
+3   Receptionist    Books Haircut (P250.00) with Ana Reyes           Appointment #1 created - status pending
+4   Staff (Ana)     Opens My Appointments                            Juan's haircut is listed
+5   Staff (Ana)     Customer arrives - clicks Confirm arrival        Status confirmed
+6   Staff (Ana)     Starts the haircut                               Status in service, start time recorded
+7   Staff (Ana)     Completes the haircut                            Status completed, service transaction saved
+8   Staff (Ana)     Tries to open Billing                            Access denied (403) - only cashiers handle money
+9   Cashier         Opens Juan's bill                                1 completed service - total P250.00
+10  Cashier         Receives P300.00 cash                            Payment saved - change P50.00, status paid
+11  Cashier         Prints the official receipt                      Receipt OR-2026-000001 issued
+12  Manager         Checks the reports                               Daily, sales, revenue (P250.00) and staff reports include it
+13  Receptionist    Opens Juan's service history                     Visit recorded: Haircut, P250.00
+14  Administrator   Opens the appointment journey                    All 15 workflow steps complete
+----------------------------------------------------------------------------------------------------
+RESULT: PASSED - all 14 steps completed as expected.
+
+
+Test runner output
+====================================================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.9.13, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\Scripts\python.exe
+rootdir: C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem
+configfile: pytest.ini
+collecting ... collected 1 item
+
+tests/test_31_end_to_end.py::test_complete_salon_transaction PASSED      [100%]
+
+============================== 1 passed in 2.10s ==============================

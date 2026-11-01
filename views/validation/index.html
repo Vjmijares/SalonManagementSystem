@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}System Validation{% endblock %}
+{% block content %}
+<style>
+  .pass { color: #1e6b34; font-weight: 700; }
+  .fail { color: #b3261e; font-weight: 700; }
+  .skip { color: #8a6d00; font-weight: 700; }
+  .msg { color: #b3261e; }
+  .msg.ok { color: #1e6b34; }
+  .note { color: #777; font-size: 0.9rem; }
+</style>
+
+<h1>System Validation</h1>
+<p>Every rule is checked on the server before a form is saved. This page runs each rule against
+   sample bad input (nothing is saved) and shows the message a user would get.</p>
+
+<h2>Validation tests: {{ passed }} of {{ results|length }} passed</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Rule</th><th>Test input</th><th>Message shown to the user</th><th>Result</th></tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+    <tr>
+      <td>{{ r.category }}</td>
+      <td>{{ r.case }}{% if r.note %}<br><span class="note">{{ r.note }}</span>{% endif %}</td>
+      <td>
+        {% if r.message %}<span class="msg">{{ r.message }}</span>
+        {% elif r.expect_ok %}<span class="msg ok">Accepted (valid input)</span>
+        {% else %}&mdash;{% endif %}
+      </td>
+      <td>
+        {% if r.result is eq 'pass' %}<span class="pass">PASS</span>
+        {% elif r.result is eq 'skip' %}<span class="skip">NO DATA YET</span>
+        {% else %}<span class="fail">FAIL</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Existing records that break a rule</h2>
+{% if findings %}
+<p>These were saved before the rules existed. Edit them so they pass.</p>
+<table class="data-table">
+  <thead><tr><th>Problem</th><th>Record</th></tr></thead>
+  <tbody>
+    {% for kind, detail in findings %}
+    <tr><td>{{ kind }}</td><td>{{ detail }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="pass">None found. All existing records pass the rules.</p>
+{% endif %}
+{% endblock %}

@@ -2,22 +2,38 @@
 Billing controller.
 
 Laboratory Activity 16 - Develop Automatic Service Charge Calculation
+Laboratory Activity 33 - Integrate Service and Payment
 
-Shows the bill for an appointment: each service's price, the subtotal, an
-optional discount, optional additional charges, and the total amount due.
-Nothing is saved here - recording the payment is Laboratory Activity 17.
+Workflow (Lab 33):  Completed Service -> Calculate Bill -> Payment -> Receipt
 
-This is a NEW file with its own blueprint, so no existing controller needs
-to be overwritten.
+The bill is now built from the SERVICE TRANSACTIONS: every service that is
+marked completed in Service Processing appears on the customer's bill
+automatically, at the price locked in when it was booked. Services that are
+still in progress or not started are listed separately and are not charged.
+
+    Subtotal     = sum of the completed services' prices
+    Discount     = Subtotal x Discount Rate
+    Total Amount = Subtotal - Discount + Additional Charges
+
+A payment can be recorded once every service is completed (the appointment
+is then "completed" - Lab 32). After payment the bill links to the receipt.
 """
 from decimal import Decimal, InvalidOperation
 from flask import Blueprint, render_template, request
-from models.models import Appointment, Payment
+from models.models import Appointment, Payment, Receipt, ServiceTransaction
 from utils.billing import calculate_bill
 
 billing_bp = Blueprint("billing", __name__, url_prefix="/billing")
 
-BILLABLE = ("pending", "confirmed", "completed")
+# Appointments that have (or are getting) services done
+BILLABLE = ("confirmed", "in_service", "completed")
+
+STEPS = [
+    ("service", "Completed Service"),
+    ("bill", "Calculate Bill"),
+    ("payment", "Payment"),
+    ("receipt", "Receipt"),
+]
 
 
 def _read_amount(raw, label, errors, maximum=None):
@@ -40,6 +56,32 @@ def _read_amount(raw, label, errors, maximum=None):
     return value
 
 
+def billed_services(appointment):
+    """Split the appointment's services into (completed, not_done).
+    completed = list of (link, transaction) that go on the bill."""
+    done = {
+        t.service_id: t
+        for t in ServiceTransaction.query.filter_by(
+            appointment_id=appointment.appointment_id, status="completed"
+        ).all()
+    }
+    completed, not_done = [], []
+    for link in appointment.appointment_services:
+        if link.service_id in done:
+            completed.append((link, done[link.service_id]))
+        else:
+            not_done.append(link)
+    return completed, not_done
+
+
+def _paid_payment(appointment_id):
+    return (
+        Payment.query.filter_by(appointment_id=appointment_id, payment_status="paid")
+        .order_by(Payment.payment_id.desc())
+        .first()
+    )
+
+
 @billing_bp.route("/")
 def index():
     appointments = (
@@ -47,17 +89,27 @@ def index():
         .order_by(Appointment.appointment_date.desc(), Appointment.appointment_time.desc())
         .all()
     )
-    has_payment = {p.appointment_id for p in Payment.query.all()}
 
-    rows = []
+    to_pay, in_progress, paid = [], [], []
     for a in appointments:
-        bill = calculate_bill([l.price_at_booking for l in a.appointment_services])
-        rows.append({
+        completed, not_done = billed_services(a)
+        bill = calculate_bill([link.price_at_booking for link, _ in completed])
+        payment = _paid_payment(a.appointment_id)
+        row = {
             "appointment": a,
+            "done": len(completed),
+            "booked": len(a.appointment_services),
             "subtotal": bill["subtotal"],
-            "has_payment": a.appointment_id in has_payment,
-        })
-    return render_template("billing/index.html", rows=rows)
+            "payment": payment,
+        }
+        if payment:
+            paid.append(row)
+        elif a.status == "completed":
+            to_pay.append(row)
+        else:
+            in_progress.append(row)
+
+    return render_template("billing/index.html", to_pay=to_pay, in_progress=in_progress, paid=paid)
 
 
 @billing_bp.route("/<int:appointment_id>")
@@ -72,17 +124,36 @@ def bill(appointment_id):
     rate = _read_amount(rate_raw, "Discount rate", errors, maximum=Decimal("100"))
     extra = _read_amount(extra_raw, "Additional charge", errors)
 
-    links = appointment.appointment_services
-    bill_data = calculate_bill([l.price_at_booking for l in links], rate, extra)
+    completed, not_done = billed_services(appointment)
+    bill_data = calculate_bill([link.price_at_booking for link, _ in completed], rate, extra)
+
+    payment = _paid_payment(appointment_id)
+    receipt = Receipt.query.filter_by(payment_id=payment.payment_id).first() if payment else None
+    ready_to_pay = appointment.status == "completed" and not not_done and completed and payment is None
+
+    # Which workflow step are we on?
+    if payment:
+        current_step = 3                      # paid -> receipt
+    elif ready_to_pay:
+        current_step = 2                      # bill ready -> take payment
+    elif completed:
+        current_step = 1                      # some services done, bill is building up
+    else:
+        current_step = 0                      # waiting for the first completed service
 
     return render_template(
         "billing/bill.html",
         appointment=appointment,
-        links=links,
+        completed=completed,
+        not_done=not_done,
         bill=bill_data,
         errors=errors,
         rate_raw=rate_raw,
         extra_raw=extra_raw,
         extra_label=extra_label,
-        has_payment=Payment.query.filter_by(appointment_id=appointment_id).first() is not None,
+        payment=payment,
+        receipt=receipt,
+        ready_to_pay=ready_to_pay,
+        steps=STEPS,
+        current_step=current_step,
     )

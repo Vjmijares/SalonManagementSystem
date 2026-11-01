@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Service Processing{% endblock %}
 {% block content %}
+<style>
+  .badge-in_service { background: #e8def8; color: #4a2c82; }
+</style>
+
 <h1>Service Processing</h1>
+<p>Status flow: <strong>Pending</strong> &rarr; <strong>Confirmed</strong> (customer arrived)
+   &rarr; <strong>In Service</strong> (first service started) &rarr; <strong>Completed</strong> (all services done).</p>
 
 <h2>Appointments waiting to be processed</h2>
 <table class="data-table">
@@ -45,7 +51,8 @@
             <th>Started</th>
             <th>Completed</th>
             <th>Minutes</th>
-            <th>Status</th>
+            <th>Service status</th>
+            <th>Appointment status</th>
         </tr>
     </thead>
     <tbody>
@@ -58,9 +65,10 @@
             <td>{{ t.completed_at.strftime("%Y-%m-%d %H:%M") if t.completed_at else "—" }}</td>
             <td>{{ t.minutes if t.minutes is not none else "—" }}</td>
             <td><span class="badge badge-{{ t.status }}">{{ t.status.replace("_", " ") }}</span></td>
+            <td><span class="badge badge-{{ t.appointment_status }}">{{ t.appointment_status.replace("_", " ") }}</span></td>
         </tr>
         {% else %}
-        <tr><td colspan="7">No service transactions recorded yet.</td></tr>
+        <tr><td colspan="8">No service transactions recorded yet.</td></tr>
         {% endfor %}
     </tbody>
 </table>

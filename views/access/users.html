@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>User Accounts</h1>
+
+<p><a class="btn" href="{{ url_for('access.add_user') }}">+ Add User</a></p>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Username</th><th>Role</th><th>Linked Staff</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}{% if current_user.user_id is eq u.user_id %} <em>(you)</em>{% endif %}</td>
+      <td>{{ u.role.role_name if u.role else "—" }}</td>
+      <td>{{ u.staff.full_name if u.staff else "—" }}</td>
+      <td><span class="badge badge-{{ u.status }}">{{ u.status }}</span></td>
+      <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else "—" }}</td>
+      <td class="actions-cell">
+        <a href="{{ url_for('access.edit_user', user_id=u.user_id) }}">Edit</a>
+        {% if current_user.user_id is ne u.user_id %}
+        <form method="post" action="{{ url_for('access.toggle_user', user_id=u.user_id) }}" style="display:inline;">
+          <button type="submit" class="link-btn">{{ "Deactivate" if u.status is eq "active" else "Activate" }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No users yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>What each role can open</h2>
+<table class="data-table" style="max-width: 760px;">
+  <thead><tr><th>Role</th><th>Access</th></tr></thead>
+  <tbody>
+    <tr><td>Administrator</td><td>Full system, including user accounts</td></tr>
+    <tr><td>Manager</td><td>Reports, Staff, Courses, Services, Service Categories</td></tr>
+    <tr><td>Receptionist</td><td>Customers, History, Appointments, Calendar</td></tr>
+    <tr><td>Staff</td><td>My Appointments and processing of their own appointments</td></tr>
+    <tr><td>Cashier</td><td>Billing, Payments, Receipts</td></tr>
+  </tbody>
+</table>
+<p class="muted">Every role can open the Dashboard and change their own password.</p>
+{% endblock %}

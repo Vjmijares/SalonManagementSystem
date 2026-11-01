@@ -7,10 +7,16 @@
     <form method="get" class="search-form">
         <input type="text" name="q" placeholder="Search name, phone, email..." value="{{ q }}">
         <select name="status">
-            <option value="" {% if status =="" %}selected{% endif %}>All statuses</option>
-            <option value="available" {% if status =="available" %}selected{% endif %}>Available</option>
-            <option value="unavailable" {% if status =="unavailable" %}selected{% endif %}>Unavailable</option>
-            <option value="on_leave" {% if status =="on_leave" %}selected{% endif %}>On Leave</option>
+            <option value="">All statuses</option>
+            {% for key, label in [("available", "Available"), ("unavailable", "Unavailable"), ("on_leave", "On Leave")] %}
+            <option value="{{ key }}" {% if status is eq key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="course_id">
+            <option value="">All courses</option>
+            {% for c in courses %}
+            <option value="{{ c.course_id }}" {% if course_filter is eq (c.course_id|string) %}selected{% endif %}>{{ c.course_code }}</option>
+            {% endfor %}
         </select>
         <button type="submit">Search</button>
     </form>
@@ -23,6 +29,7 @@
             <th>Name</th>
             <th>Position</th>
             <th>Specialization</th>
+            <th>Course</th>
             <th>Contact Number</th>
             <th>Email</th>
             <th>Hire Date</th>
@@ -36,6 +43,7 @@
             <td>{{ s.full_name }}</td>
             <td>{{ s.position or "—" }}</td>
             <td>{{ s.specialization or "—" }}</td>
+            <td>{% if s.course %}<span title="{{ s.course.course_name }}">{{ s.course.course_code }}</span>{% else %}—{% endif %}</td>
             <td>{{ s.contact_number or "—" }}</td>
             <td>{{ s.email or "—" }}</td>
             <td>{{ s.hire_date.strftime("%Y-%m-%d") if s.hire_date else "—" }}</td>
@@ -45,16 +53,16 @@
                 <a href="{{ url_for('staff.edit_staff', staff_id=s.staff_id) }}">Edit</a>
                 <form method="post" action="{{ url_for('staff.set_status', staff_id=s.staff_id) }}" style="display:inline-flex; gap:4px;">
                     <select name="status">
-                        <option value="available" {% if s.status =="available" %}selected{% endif %}>Available</option>
-                        <option value="unavailable" {% if s.status =="unavailable" %}selected{% endif %}>Unavailable</option>
-                        <option value="on_leave" {% if s.status =="on_leave" %}selected{% endif %}>On Leave</option>
+                        {% for key, label in [("available", "Available"), ("unavailable", "Unavailable"), ("on_leave", "On Leave")] %}
+                        <option value="{{ key }}" {% if s.status is eq key %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
                     </select>
                     <button type="submit" class="link-btn">Update</button>
                 </form>
             </td>
         </tr>
         {% else %}
-        <tr><td colspan="8">No staff found.</td></tr>
+        <tr><td colspan="9">No staff found.</td></tr>
         {% endfor %}
     </tbody>
 </table>

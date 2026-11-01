@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit User" if user else "Add User" }}{% endblock %}
+{% block content %}
+<style>
+  .user-form { max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+  .user-form label { font-weight: 600; margin-top: 10px; }
+  .user-form input, .user-form select { width: 100%; padding: 8px 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; }
+  .user-form .hint { color: #777; font-size: 0.85rem; margin: 0; }
+  .user-form .buttons { display: flex; gap: 10px; margin-top: 16px; }
+</style>
+
+<h1>{{ "Edit User" if user else "Add User" }}</h1>
+
+<form method="post" class="user-form" autocomplete="off">
+  <label for="username">Username *</label>
+  <input type="text" id="username" name="username" maxlength="50" required
+         value="{{ (form.get('username') if form else (user.username if user else '')) or '' }}">
+
+  <label for="password">{{ "New password (leave blank to keep the current one)" if user else "Password *" }}</label>
+  <input type="password" id="password" name="password" autocomplete="new-password" {% if not user %}required{% endif %}>
+  <p class="hint">At least 8 characters, with at least one letter and one number.</p>
+
+  <label for="role_id">Role *</label>
+  <select id="role_id" name="role_id" required>
+    <option value="">-- Select a role --</option>
+    {% set current_role = form.get('role_id') if form else ((user.role_id|string) if user else '') %}
+    {% for r in roles %}
+    <option value="{{ r.role_id }}" {% if current_role is eq (r.role_id|string) %}selected{% endif %}>{{ r.role_name }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="staff_id">Linked staff member</label>
+  <select id="staff_id" name="staff_id">
+    <option value="">-- None --</option>
+    {% set current_staff = form.get('staff_id') if form else ((user.staff_id|string) if user and user.staff_id else '') %}
+    {% for s in staff_list %}
+    <option value="{{ s.staff_id }}" {% if current_staff is eq (s.staff_id|string) %}selected{% endif %}>{{ s.full_name }}</option>
+    {% endfor %}
+  </select>
+  <p class="hint">Needed for the Staff role, so "My Appointments" knows whose appointments to show.</p>
+
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    {% set current_status = form.get('status') if form else (user.status if user else 'active') %}
+    <option value="active" {% if current_status is eq "active" %}selected{% endif %}>Active</option>
+    <option value="inactive" {% if current_status is eq "inactive" %}selected{% endif %}>Inactive</option>
+  </select>
+
+  <div class="buttons">
+    <button type="submit" class="btn">{{ "Update User" if user else "Save User" }}</button>
+    <a href="{{ url_for('access.list_users') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

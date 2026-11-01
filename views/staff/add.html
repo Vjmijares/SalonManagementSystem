@@ -1,38 +1,58 @@
 {% extends "base.html" %}
 {% block title %}Add Staff{% endblock %}
 {% block content %}
+<style>
+  .staff-form { max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+  .staff-form label { font-weight: 600; margin-top: 10px; }
+  .staff-form input, .staff-form select { width: 100%; padding: 8px 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; }
+  .staff-form .buttons { display: flex; gap: 10px; margin-top: 16px; }
+</style>
+
 <h1>Add Staff</h1>
 
-<form method="post" class="form">
-  <label>Staff Name</label>
-  <input type="text" name="full_name" value="{{ form.get('full_name', '') }}" required>
+<form method="post" class="staff-form">
+  <label>Full Name *</label>
+  <input type="text" name="full_name" required value="{{ (form.get('full_name') if form else '') or '' }}">
 
-  <label>Position</label>
-  <select name="position">
+  <label>Position *</label>
+  <select name="position" required>
     <option value="">-- Select Position --</option>
+    {% set current_pos = form.get('position') if form else '' %}
     {% for p in positions %}
-    <option value="{{ p }}" {% if form.get('position') == p %}selected{% endif %}>{{ p }}</option>
+    <option value="{{ p }}" {% if current_pos is eq p %}selected{% endif %}>{{ p }}</option>
     {% endfor %}
   </select>
 
   <label>Specialization</label>
   <select name="specialization">
     <option value="">-- Select Specialization --</option>
+    {% set current_spec = form.get('specialization') if form else '' %}
     {% for sp in specializations %}
-    <option value="{{ sp }}" {% if form.get('specialization') == sp %}selected{% endif %}>{{ sp }}</option>
+    <option value="{{ sp }}" {% if current_spec is eq sp %}selected{% endif %}>{{ sp }}</option>
+    {% endfor %}
+  </select>
+
+  <label>Course *</label>
+  <select name="course_id" required>
+    <option value="">-- Select a course --</option>
+    {% set current_course = form.get('course_id') if form else '' %}
+    {% for c in courses %}
+    <option value="{{ c.course_id }}" {% if current_course is eq (c.course_id|string) %}selected{% endif %}>{{ c.course_code }} - {{ c.course_name }}</option>
     {% endfor %}
   </select>
 
   <label>Contact Number</label>
-  <input type="text" name="contact_number" value="{{ form.get('contact_number', '') }}">
+  <input type="text" name="contact_number" value="{{ (form.get('contact_number') if form else '') or '' }}">
 
   <label>Email</label>
-  <input type="email" name="email" value="{{ form.get('email', '') }}">
+  <input type="email" name="email" value="{{ (form.get('email') if form else '') or '' }}">
 
   <label>Hire Date</label>
-  <input type="date" name="hire_date" value="{{ form.get('hire_date', '') }}">
+  <input type="date" name="hire_date" value="{{ (form.get('hire_date') if form else '') or '' }}">
 
-  <button type="submit" class="btn">Save Staff</button>
-  <a href="{{ url_for('staff.list_staff') }}" class="btn btn-secondary">Cancel</a>
+  <div class="buttons">
+    <button type="submit" class="btn">Save Staff</button>
+    <a href="{{ url_for('staff.list_staff') }}" class="btn btn-secondary">Cancel</a>
+  </div>
 </form>
 {% endblock %}

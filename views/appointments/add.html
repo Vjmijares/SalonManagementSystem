@@ -1,76 +1,261 @@
 {% extends "base.html" %}
 {% block title %}Book Appointment{% endblock %}
 {% block content %}
+{#
+  Laboratory Activity 29 - Integrate Services and Appointments
+  Laboratory Activity 30 - Integrate Customers and Appointments
+  Laboratory Activity 31 - Integrate Staff and Appointments
+
+  Services -> Appointment: every service shown here comes from the services
+  table, grouped by its category. Picking a service pulls its name, price,
+  duration and category into the "Selected services" table, with the subtotal,
+  total duration and the time the appointment will end. When saved, the
+  controller stores each service's current price from the database
+  (price_at_booking), so the bill always uses the database price.
+
+  Customers -> Appointment: only registered, active customers can be picked.
+  The picked customer's contact details are shown, and the page can be
+  opened with ?customer_id=N to pre-select a customer.
+
+  Staff -> Availability -> Appointment: once a date (and time) is picked, the
+  staff list is checked against each staff member's status, working day,
+  shift and other bookings. Unavailable staff are greyed out with the reason.
+#}
+<style>
+  .book-form { max-width: 760px; display: flex; flex-direction: column; gap: 6px; }
+  .book-form > label { font-weight: 600; margin-top: 12px; }
+  .book-form select, .book-form input[type=date], .book-form input[type=time], .book-form textarea {
+    width: 100%; padding: 8px 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; font-family: inherit;
+  }
+  .svc-group { border: 1px solid #ddd; border-radius: 6px; background: #fff; margin: 6px 0; }
+  .svc-group h3 { margin: 0; padding: 8px 12px; font-size: 1rem; background: #f0f4f0; border-bottom: 1px solid #ddd; border-radius: 6px 6px 0 0; }
+  .svc-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #eee; cursor: pointer; }
+  .svc-item:first-of-type { border-top: 0; }
+  .svc-item input { width: auto; margin: 0; }
+  .svc-item .svc-name { flex: 1; }
+  .svc-item .svc-meta { color: #555; white-space: nowrap; }
+  .svc-item.picked { background: #e8f5e9; }
+  .selected-box { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; margin-top: 8px; }
+  .selected-box h3 { margin: 0 0 6px; font-size: 1rem; }
+  .selected-box table { width: 100%; border-collapse: collapse; }
+  .selected-box th, .selected-box td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eee; }
+  .selected-box .num { text-align: right; }
+  .selected-box tfoot td { font-weight: 700; border-bottom: 0; }
+  .muted { color: #777; }
+  .buttons { display: flex; gap: 10px; margin-top: 16px; }
+</style>
+
 <h1>Book Appointment</h1>
 
-<form method="post" class="form">
-    <label>Customer</label>
-    <select name="customer_id" required>
-        <option value="">-- Select Customer --</option>
-        {% for c in customers %}
-        <option value="{{ c.customer_id }}" {% if form.get('customer_id')|string is eq(c.customer_id|string) %}selected{% endif %}>
-            {{ c.first_name }} {{ c.last_name }} ({{ c.contact_number }})
-        </option>
-        {% endfor %}
-    </select>
-
-    <label>Staff</label>
-    <select name="staff_id" required>
-        <option value="">-- Select Staff --</option>
-        {% for s in staff_list %}
-        <option value="{{ s.staff_id }}" {% if form.get('staff_id')|string is eq(s.staff_id|string) %}selected{% endif %}>
-            {{ s.full_name }} ({{ s.specialization or s.position or "Staff" }}) — {{ s.status.replace("_", " ") }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <label>Services (pick one or more)</label>
-    {% for sv in services %}
-    <div>
-        <input type="checkbox" name="service_ids" value="{{ sv.service_id }}" id="service_{{ sv.service_id }}"
-               class="service-box" data-price="{{ sv.price }}" data-duration="{{ sv.duration_minutes }}"
-               {% if form.getlist and sv.service_id|string in form.getlist('service_ids') %}checked{% endif %}>
-        <label for="service_{{ sv.service_id }}" style="display:inline; font-weight:normal;">
-            {{ sv.name }} — ₱{{ "%.2f"|format(sv.price) }} ({{ sv.duration_minutes }} min)
-        </label>
-    </div>
+<form method="post" class="book-form">
+  <label for="customer_id">Customer (registered customers only)</label>
+  {% set chosen_customer = form.get('customer_id') or request.args.get('customer_id', '') %}
+  <select id="customer_id" name="customer_id" required>
+    <option value="">-- Select Customer --</option>
+    {% for c in customers %}
+    <option value="{{ c.customer_id }}"
+            data-contact="{{ c.contact_number or '' }}" data-email="{{ c.email or '' }}"
+            {% if chosen_customer|string is eq(c.customer_id|string) %}selected{% endif %}>
+      {{ c.first_name }} {{ c.last_name }} ({{ c.contact_number or "no contact" }})
+    </option>
     {% endfor %}
+  </select>
+  <p class="muted" id="customer-info" style="margin: 2px 0 0;"></p>
+  <p style="margin: 2px 0 0;">
+    Not in the list? <a href="{{ url_for('customers.add_customer') }}">Register a new customer</a> first.
+    {% if not customers %}<strong>No active customers yet.</strong>{% endif %}
+  </p>
 
-    <p class="service-summary">
-        <strong>Subtotal:</strong> <span id="subtotal">&#8369;0.00</span>
-        &nbsp;|&nbsp;
-        <strong>Total duration:</strong> <span id="duration">0 min</span>
-    </p>
+  <label for="staff_id">Staff (only available staff can be picked)</label>
+  <select id="staff_id" name="staff_id" required>
+    <option value="">-- Select Staff --</option>
+    {% for s in staff_list %}
+    <option value="{{ s.staff_id }}"
+            data-label="{{ s.full_name }} ({{ s.specialization or s.position or 'Staff' }})"
+            {% if (s.status or '')|lower is ne 'available' %}disabled{% endif %}
+            {% if form.get('staff_id')|string is eq(s.staff_id|string) %}selected{% endif %}>
+      {{ s.full_name }} ({{ s.specialization or s.position or "Staff" }}){% if (s.status or '')|lower is ne 'available' %} — {{ s.status.replace("_", " ") }}{% endif %}
+    </option>
+    {% endfor %}
+  </select>
+  <p class="muted" id="staff-info" style="margin: 2px 0 0;">Pick a date and time below to see who is free.</p>
 
-    <label>Appointment Date</label>
-    <input type="date" name="appointment_date" value="{{ form.get('appointment_date', '') }}" required>
+  <label>Services (pick one or more)</label>
+  {% set picked = form.getlist('service_ids') if form.getlist else [] %}
+  {% for group in services|groupby('category.name') %}
+  <div class="svc-group">
+    <h3>{{ group.grouper }}</h3>
+    {% for sv in group.list %}
+    <label class="svc-item" for="service_{{ sv.service_id }}">
+      <input type="checkbox" name="service_ids" value="{{ sv.service_id }}" id="service_{{ sv.service_id }}"
+             class="service-box"
+             data-name="{{ sv.name }}"
+             data-category="{{ group.grouper }}"
+             data-price="{{ sv.price }}"
+             data-duration="{{ sv.duration_minutes }}"
+             {% if sv.service_id|string in picked %}checked{% endif %}>
+      <span class="svc-name">{{ sv.name }}</span>
+      <span class="svc-meta">{{ sv.duration_minutes }} min &middot; &#8369;{{ "%.2f"|format(sv.price) }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No active services yet. Add services first.</p>
+  {% endfor %}
 
-    <label>Appointment Time</label>
-    <input type="time" name="appointment_time" value="{{ form.get('appointment_time', '') }}" required>
+  <div class="selected-box">
+    <h3>Selected services</h3>
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Category</th><th class="num">Duration</th><th class="num">Price</th></tr>
+      </thead>
+      <tbody id="selected-rows">
+        <tr><td colspan="4" class="muted">No service picked yet.</td></tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td class="num" id="duration">0 min</td>
+          <td class="num" id="subtotal">&#8369;0.00</td>
+        </tr>
+      </tfoot>
+    </table>
+    <p class="muted" id="end-time" style="margin: 6px 0 0;"></p>
+  </div>
 
-    <label>Notes</label>
-    <textarea name="notes">{{ form.get('notes', '') }}</textarea>
+  <label for="appointment_date">Appointment Date</label>
+  <input type="date" id="appointment_date" name="appointment_date" value="{{ form.get('appointment_date', '') }}" required>
 
+  <label for="appointment_time">Appointment Time</label>
+  <input type="time" id="appointment_time" name="appointment_time" value="{{ form.get('appointment_time', '') }}" required>
+
+  <label for="notes">Notes</label>
+  <textarea id="notes" name="notes">{{ form.get('notes', '') }}</textarea>
+
+  <div class="buttons">
     <button type="submit" class="btn">Save Appointment</button>
     <a href="{{ url_for('appointments.list_appointments') }}" class="btn btn-secondary">Cancel</a>
+  </div>
 </form>
 
 <script>
-    // Recalculate the subtotal and total duration whenever a service is picked.
-    var boxes = document.querySelectorAll('.service-box');
-    function updateSummary() {
-        var price = 0;
-        var minutes = 0;
-        boxes.forEach(function (box) {
-            if (box.checked) {
-                price += parseFloat(box.dataset.price);
-                minutes += parseInt(box.dataset.duration, 10);
-            }
-        });
-        document.getElementById('subtotal').textContent = '\u20B1' + price.toFixed(2);
-        document.getElementById('duration').textContent = minutes + ' min';
+  // Lab 29: pull each picked service's information (from the database) into the summary.
+  var boxes = document.querySelectorAll('.service-box');
+  var timeInput = document.getElementById('appointment_time');
+
+  function peso(n) {
+    return '₱' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function cell(text, cls) {
+    var td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    return td;
+  }
+
+  function updateSummary() {
+    var rows = document.getElementById('selected-rows');
+    rows.innerHTML = '';
+    var price = 0, minutes = 0;
+
+    boxes.forEach(function (box) {
+      box.closest('.svc-item').classList.toggle('picked', box.checked);
+      if (!box.checked) return;
+      var p = parseFloat(box.dataset.price), m = parseInt(box.dataset.duration, 10);
+      price += p; minutes += m;
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(box.dataset.name));
+      tr.appendChild(cell(box.dataset.category));
+      tr.appendChild(cell(m + ' min', 'num'));
+      tr.appendChild(cell(peso(p), 'num'));
+      rows.appendChild(tr);
+    });
+
+    if (!rows.children.length) {
+      var tr = document.createElement('tr');
+      var td = cell('No service picked yet.', 'muted');
+      td.colSpan = 4;
+      tr.appendChild(td);
+      rows.appendChild(tr);
     }
-    boxes.forEach(function (box) { box.addEventListener('change', updateSummary); });
-    updateSummary();
+
+    document.getElementById('subtotal').textContent = peso(price);
+    document.getElementById('duration').textContent = minutes + ' min';
+
+    var endNote = document.getElementById('end-time');
+    if (timeInput.value && minutes) {
+      var parts = timeInput.value.split(':');
+      var total = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) + minutes;
+      var h = Math.floor(total / 60) % 24, mm = total % 60;
+      endNote.textContent = 'Starts ' + timeInput.value + ', ends about ' +
+        String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + '.';
+    } else {
+      endNote.textContent = minutes ? 'Pick a time to see when the appointment ends.' : '';
+    }
+  }
+
+  // Lab 30: show the picked customer's registered contact details.
+  var customerSelect = document.getElementById('customer_id');
+  function updateCustomer() {
+    var opt = customerSelect.options[customerSelect.selectedIndex];
+    var info = document.getElementById('customer-info');
+    if (!opt || !opt.value) { info.textContent = ''; return; }
+    var parts = [];
+    if (opt.dataset.contact) parts.push('Contact: ' + opt.dataset.contact);
+    if (opt.dataset.email) parts.push('Email: ' + opt.dataset.email);
+    info.textContent = parts.length ? parts.join('  |  ') : 'No contact details on file.';
+  }
+  customerSelect.addEventListener('change', updateCustomer);
+  updateCustomer();
+
+  boxes.forEach(function (box) { box.addEventListener('change', updateSummary); });
+  timeInput.addEventListener('input', updateSummary);
+  updateSummary();
+
+  // Lab 31: ask the server which staff are free for the chosen date, time and services.
+  var staffSelect = document.getElementById('staff_id');
+  var dateInput = document.getElementById('appointment_date');
+  var staffInfo = document.getElementById('staff-info');
+  var availabilityUrl = "{{ url_for('integration.staff_availability_api') }}";
+
+  function totalMinutes() {
+    var m = 0;
+    boxes.forEach(function (box) { if (box.checked) m += parseInt(box.dataset.duration, 10); });
+    return m;
+  }
+
+  function checkStaff() {
+    if (!dateInput.value) {
+      staffInfo.textContent = 'Pick a date and time below to see who is free.';
+      return;
+    }
+    var url = availabilityUrl + '?date=' + encodeURIComponent(dateInput.value) +
+              '&time=' + encodeURIComponent(timeInput.value || '') + '&minutes=' + totalMinutes();
+    fetch(url, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var byId = {};
+        data.staff.forEach(function (s) { byId[String(s.staff_id)] = s; });
+        Array.prototype.forEach.call(staffSelect.options, function (opt) {
+          var info = byId[opt.value];
+          if (!opt.value || !info) return;
+          opt.disabled = !info.available;
+          opt.textContent = opt.dataset.label + (info.available ? ' — available' : ' — ' + info.reason);
+        });
+        var chosen = staffSelect.options[staffSelect.selectedIndex];
+        if (chosen && chosen.disabled) {
+          staffSelect.value = '';
+          staffInfo.textContent = data.message + ' The staff member you picked is not available, please choose another.';
+        } else {
+          staffInfo.textContent = data.message;
+        }
+      })
+      .catch(function () { staffInfo.textContent = 'Could not check availability right now.'; });
+  }
+
+  dateInput.addEventListener('change', checkStaff);
+  timeInput.addEventListener('change', checkStaff);
+  boxes.forEach(function (box) { box.addEventListener('change', checkStaff); });
+  checkStaff();
 </script>
 {% endblock %}

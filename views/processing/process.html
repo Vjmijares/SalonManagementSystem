@@ -1,14 +1,38 @@
 {% extends "base.html" %}
 {% block title %}Process Appointment{% endblock %}
 {% block content %}
+<style>
+  .badge-in_service { background: #e8def8; color: #4a2c82; }
+  .flow { display: flex; gap: 0; margin: 12px 0 20px; max-width: 720px; }
+  .flow .step { flex: 1; text-align: center; padding: 10px 6px; border: 1px solid #ccc; background: #f5f5f5; color: #777; font-weight: 600; }
+  .flow .step + .step { border-left: none; }
+  .flow .step.done { background: #e6f4ea; color: #1e6b34; border-color: #9fd3ae; }
+  .flow .step.current { background: #7b4fc4; color: #fff; border-color: #7b4fc4; }
+  .flow .step small { display: block; font-weight: 400; font-size: 0.8rem; }
+</style>
+
 <h1>Process Appointment</h1>
+
+{# Lab 32: Appointment -> Confirmed -> In Service -> Completed #}
+<div class="flow">
+  {% for key, label in steps %}
+  <div class="step {% if loop.index0 < current_step %}done{% elif loop.index0 is eq current_step %}current{% endif %}">
+    {{ label }}
+    <small>{% if loop.index0 < current_step %}done{% elif loop.index0 is eq current_step %}now{% else %}&nbsp;{% endif %}</small>
+  </div>
+  {% endfor %}
+</div>
+{% if current_step < 0 %}
+<p><strong>This appointment is {{ appointment.status.replace("_", " ") }}</strong>, so it is outside the service workflow.</p>
+{% endif %}
 
 <div class="card">
     <h2>Appointment</h2>
     <p><strong>Date:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }}
        at {{ appointment.appointment_time.strftime("%H:%M") }}</p>
     <p><strong>Status:</strong>
-       <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span></p>
+       <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span>
+       {% if rows %}&nbsp; ({{ done }} of {{ rows|length }} services completed){% endif %}</p>
     <p><strong>Notes:</strong> {{ appointment.notes or "—" }}</p>
 </div>
 
@@ -27,6 +51,11 @@
         <li class="flash-error">{{ p }}</li>
         {% endfor %}
     </ul>
+    {% elif can_confirm %}
+    <p>Customer and staff verified. When the customer arrives, confirm the appointment to begin.</p>
+    <form method="post" action="{{ url_for('processing.confirm_appointment', appointment_id=appointment.appointment_id) }}">
+        <button type="submit" class="btn">Confirm arrival</button>
+    </form>
     {% else %}
     <p>Customer and staff verified. Ready to start.</p>
     {% endif %}
@@ -66,6 +95,8 @@
                 <form method="post" action="{{ url_for('processing.start_service', appointment_id=appointment.appointment_id, service_id=row.service.service_id) }}" style="display:inline">
                     <button type="submit" class="link-btn">Start service</button>
                 </form>
+                {% elif row.state is eq 'not_started' and can_confirm %}
+                <span title="Confirm arrival first">Confirm first</span>
                 {% elif row.state is eq 'in_progress' and can_finish %}
                 <form method="post" action="{{ url_for('processing.complete_service', appointment_id=appointment.appointment_id, service_id=row.service.service_id) }}" style="display:inline">
                     <button type="submit" class="link-btn">Complete service</button>

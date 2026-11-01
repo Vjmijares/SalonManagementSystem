@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Appointment Journey{% endblock %}
+{% block content %}
+<style>
+  .journey { list-style: none; padding: 0; margin: 0 0 24px; max-width: 860px; }
+  .journey li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid #ddd; background: #fff; }
+  .journey li + li { border-top: none; }
+  .journey .mark { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; border: 2px solid #bbb; color: #888; background: #fff; }
+  .journey li.done .mark { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  .journey li.stop .mark { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .journey li.next { background: #fff8e1; border-color: #f0c36d; }
+  .journey .name { font-weight: 700; width: 220px; }
+  .journey .detail { flex: 1; color: #444; }
+  .journey li.todo .name, .journey li.todo .detail { color: #888; }
+</style>
+
+<h1>Appointment Journey</h1>
+<p><strong>{{ a.customer.first_name }} {{ a.customer.last_name }}</strong> with {{ a.staff.full_name }},
+   {{ a.appointment_date.strftime("%Y-%m-%d") }} at {{ a.appointment_time.strftime("%H:%M") }} &ndash;
+   <span class="badge badge-{{ a.status }}">{{ a.status.replace("_", " ") }}</span></p>
+
+{% if next_index is none %}
+<p><strong>Every step is complete.</strong> This appointment went through the whole system.</p>
+{% else %}
+<p>Next step: <strong>{{ steps[next_index][0] }}</strong> (highlighted).</p>
+{% endif %}
+
+<ol class="journey">
+  {% for name, state, detail, module, url in steps %}
+  <li class="{{ state }}{% if loop.index0 is eq next_index %} next{% endif %}">
+    <span class="mark">{% if state is eq 'done' %}&#10003;{% elif state is eq 'stop' %}!{% else %}{{ loop.index }}{% endif %}</span>
+    <span class="name">{{ name }}</span>
+    <span class="detail">{{ detail }}</span>
+    {% if url and can(module) %}<a href="{{ url }}">Open</a>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<a href="{{ url_for('workflow.index') }}" class="btn btn-secondary">Back to System Workflow</a>
+{% endblock %}

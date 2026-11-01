@@ -1,0 +1,43 @@
+EL KALBO SALON MANAGEMENT SYSTEM - INTEGRATION TEST RESULTS
+Run on: 2026-11-01 23:53
+Connections tested:
+  Customer -> Appointment            (test_21)
+  Staff -> Appointment               (test_22)
+  Service -> Appointment             (test_23)
+  Appointment -> Service Transaction (test_24)
+  Service -> Payment                 (test_25)
+  Payment -> Receipt -> History -> Reports (test_26)
+==============================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.9.13, pytest-8.4.2, pluggy-1.6.0 -- C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\Scripts\python.exe
+rootdir: C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem
+configfile: pytest.ini
+collecting ... collected 25 items
+
+tests/test_21_customer_appointment.py::test_newly_registered_customer_can_be_booked PASSED [  4%]
+tests/test_21_customer_appointment.py::test_deactivated_customer_cannot_be_booked PASSED [  8%]
+tests/test_21_customer_appointment.py::test_customer_with_upcoming_appointment_cannot_be_deactivated PASSED [ 12%]
+tests/test_21_customer_appointment.py::test_unregistered_customer_cannot_be_booked PASSED [ 16%]
+tests/test_22_staff_appointment.py::test_new_staff_with_schedule_can_be_booked PASSED [ 20%]
+tests/test_22_staff_appointment.py::test_staff_put_on_leave_is_no_longer_bookable PASSED [ 24%]
+tests/test_22_staff_appointment.py::test_availability_api_shows_booked_staff PASSED [ 28%]
+tests/test_22_staff_appointment.py::test_same_staff_free_again_after_cancellation PASSED [ 32%]
+tests/test_23_service_appointment.py::test_new_service_can_be_booked PASSED [ 36%]
+tests/test_23_service_appointment.py::test_price_is_locked_when_booked PASSED [ 40%]
+tests/test_23_service_appointment.py::test_several_services_on_one_appointment PASSED [ 44%]
+tests/test_23_service_appointment.py::test_service_length_blocks_overlapping_booking PASSED [ 48%]
+tests/test_24_appointment_transaction.py::test_full_status_flow PASSED   [ 52%]
+tests/test_24_appointment_transaction.py::test_cannot_start_before_confirming PASSED [ 56%]
+tests/test_24_appointment_transaction.py::test_service_started_only_once PASSED [ 60%]
+tests/test_24_appointment_transaction.py::test_manual_completed_blocked_while_in_service PASSED [ 64%]
+tests/test_24_appointment_transaction.py::test_manual_completed_blocked_without_services PASSED [ 68%]
+tests/test_25_service_payment.py::test_bill_grows_as_services_are_completed PASSED [ 72%]
+tests/test_25_service_payment.py::test_payment_blocked_until_all_services_done PASSED [ 76%]
+tests/test_25_service_payment.py::test_payment_amount_equals_completed_services PASSED [ 80%]
+tests/test_26_payment_receipt.py::test_payment_goes_straight_to_the_receipt PASSED [ 84%]
+tests/test_26_payment_receipt.py::test_opening_the_receipt_twice_keeps_one_number PASSED [ 88%]
+tests/test_26_payment_receipt.py::test_payment_is_recorded_in_customer_history PASSED [ 92%]
+tests/test_26_payment_receipt.py::test_payment_shows_in_reports_and_dashboard PASSED [ 96%]
+tests/test_26_payment_receipt.py::test_journey_shows_every_step_done PASSED [100%]
+
+============================= 25 passed in 10.39s =============================

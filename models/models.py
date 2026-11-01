@@ -59,6 +59,10 @@ class Staff(db.Model):
     hire_date = db.Column(db.Date)
     status = db.Column(db.String(20), nullable=False, default="available")
 
+    # Exam Case - Course Management: the course this staff member took
+    course_id = db.Column(db.Integer, db.ForeignKey("courses.course_id"))
+    course = db.relationship("Course")
+
 
 class UserRole(db.Model):
     __tablename__ = "users_roles"
@@ -176,3 +180,8 @@ class StaffSchedule(db.Model):
     end_time = db.Column(db.Time, nullable=True)
 
     staff = db.relationship("Staff", backref="schedules")
+
+
+# Make sure the Course model is registered whenever these models are loaded,
+# so Staff.course always resolves.
+from models.course import Course  # noqa: E402,F401

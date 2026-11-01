@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<style>
+  .login-box { max-width: 380px; margin: 40px auto; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 24px 28px; }
+  .login-box h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  .login-box p.sub { margin: 0 0 16px; color: #666; }
+  .login-form { display: flex; flex-direction: column; gap: 6px; }
+  .login-form label { font-weight: 600; margin-top: 10px; }
+  .login-form input { width: 100%; padding: 9px 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; }
+  .login-form button { margin-top: 18px; padding: 10px; font-size: 1rem; }
+  .show-pw { font-weight: normal; font-size: 0.9rem; margin-top: 6px; }
+</style>
+
+<div class="login-box">
+  <h1>El Kalbo</h1>
+  <p class="sub">Log in to the salon management system</p>
+
+  <form method="post" class="login-form" autocomplete="on">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" value="{{ username }}" required autofocus autocomplete="username">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
+    <label class="show-pw"><input type="checkbox" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'" style="width:auto;"> Show password</label>
+
+    <button type="submit" class="btn">Log in</button>
+  </form>
+</div>
+{% endblock %}

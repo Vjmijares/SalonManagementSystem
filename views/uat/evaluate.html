@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Acceptance Test{% endblock %}
+{% block content %}
+<style>
+  .uat { max-width: 860px; }
+  .uat section { background: #fff; border: 1px solid #e3e3e3; border-radius: 10px; padding: 18px 22px; margin-bottom: 18px; }
+  .uat h2 { margin-top: 0; }
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-weight: 400; }
+  .task input { margin-top: 4px; }
+  .rate-table { width: 100%; border-collapse: collapse; }
+  .rate-table th, .rate-table td { padding: 10px 8px; border-bottom: 1px solid #eee; text-align: center; font-size: .9rem; }
+  .rate-table th:first-child, .rate-table td:first-child { text-align: left; }
+  .rate-table td:first-child small { display: block; color: #686868; font-weight: 400; }
+  .choice { display: flex; gap: 22px; }
+  .choice label { font-weight: 400; display: flex; gap: 6px; align-items: center; }
+  .uat textarea { width: 100%; min-height: 90px; }
+  .uat input[type=text] { width: 100%; max-width: 420px; }
+</style>
+
+<h1>User Acceptance Test</h1>
+<p class="muted">You are evaluating El Kalbo as the <strong>{{ role_label }}</strong>.
+   Do each task below in the system first, then come back and fill this in.
+   {% if existing %}You already submitted on {{ existing.created_at.strftime('%Y-%m-%d %H:%M') }} - saving again updates it.{% endif %}</p>
+
+<form method="post" class="uat">
+  <section>
+    <h2>Participant</h2>
+    <label for="participant_name">Your name</label><br>
+    <input type="text" id="participant_name" name="participant_name" value="{{ form.get('participant_name', '') }}" required>
+  </section>
+
+  <section>
+    <h2>Tasks for the {{ role_label }}</h2>
+    <p class="muted">Pick each task you completed successfully.</p>
+    {% for t in tasks %}
+    <label class="task"><input type="checkbox" name="task_{{ loop.index0 }}" {% if form.get('task_' ~ loop.index0) %}checked{% endif %}> {{ t }}</label>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>Rate the system</h2>
+    <table class="rate-table">
+      <thead>
+        <tr><th>Criterion</th>{% for value, label in scale %}<th>{{ value }}<br><small>{{ label }}</small></th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for key, label, statement in criteria %}
+        <tr>
+          <td><strong>{{ label }}</strong><small>{{ statement }}</small></td>
+          {% for value, _ in scale %}
+          <td><input type="radio" name="{{ key }}" value="{{ value }}" aria-label="{{ label }} {{ value }}"
+                     {% if form.get(key) is eq (value|string) %}checked{% endif %} required></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Decision</h2>
+    <p>Do you accept the system for use in the salon?</p>
+    <div class="choice">
+      <label><input type="radio" name="accepted" value="yes" {% if form.get('accepted') is eq 'yes' %}checked{% endif %} required> Yes, I accept it</label>
+      <label><input type="radio" name="accepted" value="no" {% if form.get('accepted') is eq 'no' %}checked{% endif %}> No, not yet</label>
+    </div>
+    <br>
+    <label for="comments">Comments and suggestions (optional)</label>
+    <textarea id="comments" name="comments">{{ form.get('comments', '') }}</textarea>
+  </section>
+
+  <button type="submit" class="btn">Submit evaluation</button>
+  {% if can('uat_results') %}<a class="btn btn-secondary" href="{{ url_for('uat.results') }}">View results</a>{% endif %}
+</form>
+{% endblock %}

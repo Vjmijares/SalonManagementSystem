@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Billing{% endblock %}
 {% block content %}
-<h1>Billing</h1>
+<style>
+  .badge-in_service { background: #e8def8; color: #4a2c82; }
+</style>
 
+<h1>Billing</h1>
+<p>Completed Service &rarr; Calculate Bill &rarr; Payment &rarr; Receipt.
+   Services are added to the bill automatically as soon as they are completed.</p>
+
+{% macro bill_table(rows, action_label, empty_text) %}
 <table class="data-table">
     <thead>
         <tr>
             <th>Date</th>
             <th>Customer</th>
             <th>Services</th>
-            <th>Subtotal</th>
+            <th>Completed</th>
+            <th>Billed so far</th>
             <th>Appointment</th>
-            <th>Payment</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -21,16 +28,29 @@
             <td>{{ r.appointment.appointment_date.strftime("%Y-%m-%d") }}</td>
             <td>{{ r.appointment.customer.first_name }} {{ r.appointment.customer.last_name }}</td>
             <td>{% for asvc in r.appointment.appointment_services %}{{ asvc.service.name }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+            <td>{{ r.done }} of {{ r.booked }}</td>
             <td>&#8369;{{ "%.2f"|format(r.subtotal) }}</td>
             <td><span class="badge badge-{{ r.appointment.status }}">{{ r.appointment.status.replace("_", " ") }}</span></td>
-            <td>{% if r.has_payment %}Payment recorded{% else %}No payment yet{% endif %}</td>
             <td class="actions-cell">
-                <a href="{{ url_for('billing.bill', appointment_id=r.appointment.appointment_id) }}">View bill</a>
+                <a href="{{ url_for('billing.bill', appointment_id=r.appointment.appointment_id) }}">{{ action_label }}</a>
+                {% if r.payment %}
+                <a href="{{ url_for('receipts.show_by_payment', payment_id=r.payment.payment_id) }}">Receipt</a>
+                {% endif %}
             </td>
         </tr>
         {% else %}
-        <tr><td colspan="7">No appointments to bill.</td></tr>
+        <tr><td colspan="7">{{ empty_text }}</td></tr>
         {% endfor %}
     </tbody>
 </table>
+{% endmacro %}
+
+<h2>Ready for payment</h2>
+{{ bill_table(to_pay, "View bill / Pay", "No completed appointments waiting for payment.") }}
+
+<h2>Services still in progress</h2>
+{{ bill_table(in_progress, "View bill", "No appointments in service right now.") }}
+
+<h2>Paid</h2>
+{{ bill_table(paid, "View bill", "No paid appointments yet.") }}
 {% endblock %}

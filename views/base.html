@@ -2,38 +2,122 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}Salon Management System{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}El Kalbo{% endblock %} | El Kalbo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
-<body>
-    <header class="topbar">
-        <h1>Salon Management System</h1>
-        <nav>
-            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
-            <a href="{{ url_for('categories.list_categories') }}">Service Categories</a>
-            <a href="{{ url_for('services.list_services') }}">Services</a>
-            <a href="{{ url_for('customers.list_customers') }}">Customers</a>
-            <a href="{{ url_for('staff.list_staff') }}">Staff</a>
-            <a href="{{ url_for('appointments.list_appointments') }}">Appointments</a>
-            <a href="{{ url_for('calendar.view_calendar') }}">Calendar</a>
-            <a href="{{ url_for('processing.index') }}">Processing</a>
-            <a href="{{ url_for('billing.index') }}">Billing</a>
-            <a href="{{ url_for('payments.index') }}">Payments</a>
-            <a href="{{ url_for('history.index') }}">History</a>
-            <a href="{{ url_for('reports.daily') }}">Reports</a>
+<body class="app">
+{% set bp = request.blueprint %}
+{% set ep = request.endpoint %}
+{% macro link(endpoint, label, active) -%}
+    <a class="nav-link{% if active %} active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+{%- endmacro %}
+
+<div class="shell">
+    {% if current_user %}
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <span class="brand-mark">S</span>
+            <span class="brand-name">El Kalbo<small>Salon Management</small></span>
+        </div>
+
+        <nav aria-label="Main">
+            <div class="nav-group">
+                {{ link('dashboard.index', 'Dashboard', bp is eq 'dashboard') }}
+                {% if can('workflow') %}{{ link('workflow.index', 'Workflow', bp is eq 'workflow') }}{% endif %}
+                {% if can('uat') %}{{ link('uat.evaluate', 'Acceptance Test', ep is eq 'uat.evaluate') }}{% endif %}
+            </div>
+
+            {% if can('appointments') or can('my_appointments') or can('customers') or can('calendar') %}
+            <div class="nav-group"><span>Front desk</span>
+                {% if can('appointments') %}{{ link('appointments.list_appointments', 'Appointments', bp in ['appointments', 'appt_services']) }}{% endif %}
+                {% if can('my_appointments') %}{{ link('access.my_appointments', 'My Appointments', ep is eq 'access.my_appointments') }}{% endif %}
+                {% if can('calendar') %}{{ link('calendar.view_calendar', 'Calendar', bp is eq 'calendar') }}{% endif %}
+                {% if can('customers') %}{{ link('customers.list_customers', 'Customers', bp is eq 'customers') }}{% endif %}
+                {% if can('history') %}{{ link('history.index', 'Service History', bp is eq 'history') }}{% endif %}
+            </div>
+            {% endif %}
+
+            {% if can('processing') and user_role is ne 'staff' %}
+            <div class="nav-group"><span>Service floor</span>
+                {{ link('processing.index', 'Processing', bp is eq 'processing') }}
+            </div>
+            {% endif %}
+
+            {% if can('billing') or can('payments') %}
+            <div class="nav-group"><span>Cashier</span>
+                {% if can('billing') %}{{ link('billing.index', 'Billing', bp is eq 'billing') }}{% endif %}
+                {% if can('payments') %}{{ link('payments.index', 'Payments', bp in ['payments', 'receipts']) }}{% endif %}
+            </div>
+            {% endif %}
+
+            {% if can('services') or can('categories') or can('staff') or can('courses') %}
+            <div class="nav-group"><span>Salon setup</span>
+                {% if can('services') %}{{ link('services.list_services', 'Services', bp is eq 'services') }}{% endif %}
+                {% if can('categories') %}{{ link('categories.list_categories', 'Service Categories', bp is eq 'categories') }}{% endif %}
+                {% if can('staff') %}{{ link('staff.list_staff', 'Staff', bp is eq 'staff') }}{% endif %}
+                {% if can('courses') %}{{ link('courses.list_courses', 'Courses', bp is eq 'courses') }}{% endif %}
+            </div>
+            {% endif %}
+
+            {% if can('reports') %}
+            <div class="nav-group"><span>Insights</span>
+                {{ link('reports.daily', 'Reports', bp is eq 'reports') }}
+            </div>
+            {% endif %}
+
+            {% if can('users') %}
+            <div class="nav-group"><span>Administration</span>
+                {{ link('access.list_users', 'Users', ep and ep.startswith('access.') and ep is ne 'access.my_appointments') }}
+                {% if can('validation') %}{{ link('validation.index', 'Validation', bp is eq 'validation') }}{% endif %}
+                {% if can('errors') %}{{ link('errors.index', 'Error Handling', bp is eq 'errors') }}{% endif %}
+                {{ link('uat.results', 'Acceptance Results', ep is eq 'uat.results') }}
+                {% if can('bugs') %}{{ link('bugs.index', 'Bug Tracker', bp is eq 'bugs') }}{% endif %}
+            </div>
+            {% endif %}
         </nav>
-    </header>
-    <main>
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <ul class="flash-messages">
-            {% for category, message in messages %}
-            <li class="flash-{{ category }}">{{ message }}</li>
-            {% endfor %}
-        </ul>
+    </aside>
+    {% endif %}
+
+    <div class="main-col">
+        {% if current_user %}
+        <header class="topbar">
+            <button type="button" class="menu-toggle" aria-controls="sidebar" aria-expanded="false"
+                    onclick="var o=document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',o)">Menu</button>
+            <div class="who">
+                <strong>{{ current_user.username }}</strong>
+                {% if current_user.role %}<span class="role">{{ current_user.role.role_name }}</span>{% endif %}
+            </div>
+            <a href="{{ url_for('auth.change_password') }}">Change password</a>
+            <a href="{{ url_for('auth.logout') }}">Log out</a>
+        </header>
         {% endif %}
-        {% endwith %}
-        {% block content %}{% endblock %}
-    </main>
+
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+              <ul class="flash-messages">
+                {% for category, message in messages %}
+                  <li class="flash-{{ category }}">{{ message }}</li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script>
+  // Close the mobile menu when clicking outside it
+  document.addEventListener('click', function (e) {
+    if (document.body.classList.contains('menu-open') && !e.target.closest('.sidebar, .menu-toggle')) {
+      document.body.classList.remove('menu-open');
+    }
+  });
+</script>
 </body>
 </html>

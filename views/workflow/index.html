@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}System Workflow{% endblock %}
+{% block content %}
+<style>
+  .wf { list-style: none; padding: 0; margin: 0 0 24px; max-width: 760px; }
+  .wf li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 1px solid #cfd8cf; background: #fff; }
+  .wf li + li { border-top: none; }
+  .wf .num { width: 30px; height: 30px; border-radius: 50%; background: #2e7d32; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .wf .name { font-weight: 700; width: 220px; }
+  .wf .fig { flex: 1; color: #444; }
+  .ok { color: #1e6b34; font-weight: 700; }
+  .bad { color: #b3261e; font-weight: 700; }
+  .check-list td { vertical-align: top; }
+</style>
+
+<h1>System Workflow</h1>
+<p>All modules connected, from service registration to the dashboard. Numbers are live from the database.</p>
+
+<ol class="wf">
+  {% for name, module, url, figure in steps %}
+  <li>
+    <span class="num">{{ loop.index }}</span>
+    <span class="name">{{ name }}</span>
+    <span class="fig">{{ figure }}</span>
+    {% if url and can(module) %}<a href="{{ url }}">Open</a>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<h2>Integration checks
+  {% if problems %}<span class="bad">({{ problems }} need attention)</span>{% else %}<span class="ok">(all passed)</span>{% endif %}
+</h2>
+<table class="data-table check-list">
+  <thead>
+    <tr><th>Check</th><th>Result</th><th>Records</th><th>How to fix</th></tr>
+  </thead>
+  <tbody>
+    {% for c in checks %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td>{% if c.failed %}<span class="bad">Could not check</span>{% elif c.rows %}<span class="bad">{{ c.rows|length }} found</span>{% else %}<span class="ok">OK</span>{% endif %}</td>
+      <td>
+        {% for a in c.rows[:5] %}
+        <a href="{{ url_for('workflow.journey', appointment_id=a.appointment_id) }}">{{ a.appointment_date.strftime("%Y-%m-%d") }} {{ a.customer.first_name }} {{ a.customer.last_name }}</a>{% if not loop.last %}<br>{% endif %}
+        {% else %}&mdash;{% endfor %}
+        {% if c.rows|length > 5 %}<br>and {{ c.rows|length - 5 }} more{% endif %}
+      </td>
+      <td>{% if c.failed %}See logs/errors.log for the reason.{% elif c.rows %}{{ c.fix }}{% else %}&mdash;{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Trace an appointment through the workflow</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Date</th><th>Time</th><th>Customer</th><th>Staff</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for a in recent %}
+    <tr>
+      <td>{{ a.appointment_date.strftime("%Y-%m-%d") }}</td>
+      <td>{{ a.appointment_time.strftime("%H:%M") }}</td>
+      <td>{{ a.customer.first_name }} {{ a.customer.last_name }}</td>
+      <td>{{ a.staff.full_name }}</td>
+      <td><span class="badge badge-{{ a.status }}">{{ a.status.replace("_", " ") }}</span></td>
+      <td><a href="{{ url_for('workflow.journey', appointment_id=a.appointment_id) }}">View journey</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No appointments yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ course.course_code }}{% endblock %}
+{% block content %}
+<h1>{{ course.course_code }} - {{ course.course_name }}</h1>
+<p>{{ course.description or "No description." }}</p>
+
+<h2>Staff with this course ({{ staff|length }})</h2>
+<table class="data-table">
+    <thead><tr><th>Name</th><th>Position</th><th>Specialization</th><th>Status</th></tr></thead>
+    <tbody>
+        {% for s in staff %}
+        <tr>
+            <td>{{ s.full_name }}</td>
+            <td>{{ s.position or "-" }}</td>
+            <td>{{ s.specialization or "-" }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ s.status.replace("_", " ") }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No staff linked to this course yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>
+    <a href="{{ url_for('courses.edit_course', course_id=course.course_id) }}" class="btn">Edit</a>
+    <a href="{{ url_for('courses.list_courses') }}" class="btn btn-secondary">Back to Courses</a>
+</p>
+{% endblock %}

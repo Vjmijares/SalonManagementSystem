@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Bug Tracker{% endblock %}
+{% block content %}
+<style>
+  .pri-High { color: #B3304A; font-weight: 700; }
+  .pri-Medium { color: #9A6400; font-weight: 700; }
+  .pri-Low { color: #686868; font-weight: 600; }
+  .st { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+  .st-Open { background: #FBE5E9; color: #B3304A; }
+  .st-In { background: #FBF0D9; color: #9A6400; }
+  .st-Fixed, .st-Closed { background: #E3F1EA; color: #2F7356; }
+  .bug-table td { vertical-align: top; white-space: normal; }
+  .bug-table td.code { font-weight: 700; white-space: nowrap; }
+  .small { color: #686868; font-size: .82rem; }
+</style>
+
+<h1>Bug Tracker</h1>
+<p class="muted">Every problem found while building and testing El Kalbo, how important it was, and how it was fixed.</p>
+
+<div class="report-summary">
+  <div>Total bugs<strong>{{ total }}</strong></div>
+  <div>Fixed / closed<strong>{{ resolved }}</strong></div>
+  <div>Open<strong>{{ summary['Open'] + summary['In Progress'] }}</strong></div>
+  <div>Open high priority<strong>{{ open_high }}</strong></div>
+</div>
+
+<div class="toolbar no-print">
+  <form method="get" class="search-form">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if status is eq s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="priority">
+      <option value="">All priorities</option>
+      {% for p in priorities %}<option value="{{ p }}" {% if priority is eq p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+    <select name="module">
+      <option value="">All modules</option>
+      {% for m in modules %}<option value="{{ m }}" {% if module is eq m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+    <a class="btn btn-secondary" href="{{ url_for('bugs.index') }}">Clear</a>
+  </form>
+  <div>
+    <a class="btn" href="{{ url_for('bugs.add') }}">+ Report a bug</a>
+    <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<table class="data-table bug-table">
+  <thead>
+    <tr><th>Bug ID</th><th>Problem</th><th>Module</th><th>Priority</th><th>Status</th><th>Solution</th><th class="no-print">Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for b in bugs %}
+    <tr>
+      <td class="code">{{ b.bug_code }}</td>
+      <td>{{ b.problem }}<br><span class="small">Found in {{ b.found_in or "-" }}, {{ b.reported_on.strftime('%b %d, %Y') }}</span></td>
+      <td>{{ b.module }}</td>
+      <td><span class="pri-{{ b.priority }}">{{ b.priority }}</span></td>
+      <td><span class="st st-{{ b.status.split(' ')[0] }}">{{ b.status }}</span>
+          {% if b.fixed_on %}<br><span class="small">{{ b.fixed_on.strftime('%b %d') }}</span>{% endif %}</td>
+      <td>{{ b.solution or "-" }}</td>
+      <td class="no-print"><a href="{{ url_for('bugs.edit', bug_id=b.bug_id) }}">Edit</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No bugs match these filters.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="small">Printed {{ today.strftime('%B %d, %Y') }} - El Kalbo Salon Management System</p>
+{% endblock %}

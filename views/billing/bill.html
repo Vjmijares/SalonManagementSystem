@@ -1,24 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Bill{% endblock %}
 {% block content %}
+<style>
+  .badge-in_service { background: #e8def8; color: #4a2c82; }
+  .flow { display: flex; margin: 12px 0 20px; max-width: 760px; }
+  .flow .step { flex: 1; text-align: center; padding: 10px 6px; border: 1px solid #ccc; background: #f5f5f5; color: #777; font-weight: 600; }
+  .flow .step + .step { border-left: none; }
+  .flow .step.done { background: #e6f4ea; color: #1e6b34; border-color: #9fd3ae; }
+  .flow .step.current { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+  .flow .step small { display: block; font-weight: 400; font-size: 0.8rem; }
+  .bill-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .bill-form label { display: flex; flex-direction: column; font-weight: 600; gap: 4px; }
+  .muted td { color: #888; }
+  .total-row td { background: #e8f5e9; font-size: 1.3rem; font-weight: 700; }
+</style>
+
 <h1>Bill</h1>
+
+{# Lab 33: Completed Service -> Calculate Bill -> Payment -> Receipt #}
+<div class="flow">
+  {% for key, label in steps %}
+  <div class="step {% if loop.index0 < current_step %}done{% elif loop.index0 is eq current_step %}current{% endif %}">
+    {{ label }}
+    <small>{% if loop.index0 < current_step %}done{% elif loop.index0 is eq current_step %}now{% else %}&nbsp;{% endif %}</small>
+  </div>
+  {% endfor %}
+</div>
 
 <div class="card">
     <p><strong>Customer:</strong> {{ appointment.customer.first_name }} {{ appointment.customer.last_name }}</p>
     <p><strong>Staff:</strong> {{ appointment.staff.full_name }}</p>
-    <p>
-        <strong>Appointment:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }}
-        at {{ appointment.appointment_time.strftime("%H:%M") }}
-        &ndash; <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span>
-    </p>
-    {% if has_payment %}
-    <p><strong>Payment:</strong> a payment is already recorded for this appointment.</p>
-    {% endif %}
+    <p><strong>Appointment:</strong> {{ appointment.appointment_date.strftime("%Y-%m-%d") }}
+       at {{ appointment.appointment_time.strftime("%H:%M") }}
+       &ndash; <span class="badge badge-{{ appointment.status }}">{{ appointment.status.replace("_", " ") }}</span></p>
 </div>
-
-{% if appointment.status is not eq 'completed' %}
-<p><em>The services on this appointment aren't all finished yet, so this bill can still change.</em></p>
-{% endif %}
 
 {% if errors %}
 <ul class="flash-messages">
@@ -28,55 +43,76 @@
 </ul>
 {% endif %}
 
-<h2>Services</h2>
+<h2>Completed services (on the bill)</h2>
 <table class="data-table">
     <thead>
         <tr>
             <th>Service</th>
-            <th>Duration</th>
+            <th>Done by</th>
+            <th>Completed</th>
             <th>Price</th>
         </tr>
     </thead>
     <tbody>
-        {% for l in links %}
+        {% for link, t in completed %}
         <tr>
-            <td>{{ l.service.name }}</td>
-            <td>{{ l.service.duration_minutes }} min</td>
-            <td>&#8369;{{ "%.2f"|format(l.price_at_booking) }}</td>
+            <td>{{ link.service.name }}</td>
+            <td>{{ appointment.staff.full_name }}</td>
+            <td>{{ t.completed_at.strftime("%Y-%m-%d %H:%M") if t.completed_at else "—" }}</td>
+            <td>&#8369;{{ "%.2f"|format(link.price_at_booking) }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="3">No services on this appointment.</td></tr>
+        <tr><td colspan="4">No completed services yet. Services appear here as soon as they are completed in Service Processing.</td></tr>
         {% endfor %}
     </tbody>
 </table>
 
+{% if not_done %}
+<h2>Not yet billed</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Service</th>
+            <th>Price</th>
+            <th>Why</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for link in not_done %}
+        <tr class="muted">
+            <td>{{ link.service.name }}</td>
+            <td>&#8369;{{ "%.2f"|format(link.price_at_booking) }}</td>
+            <td>Not completed yet &ndash; it is added to the bill when it is completed.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% if not payment %}
 <h2>Discount and additional charges</h2>
-<form method="get" class="search-form" style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
-    <div>
-        <label for="discount_rate" style="display:block; font-weight:600; margin-bottom:4px;">Discount rate (%)</label>
-        <input type="number" id="discount_rate" name="discount_rate" min="0" max="100" step="0.01"
-               placeholder="e.g. 10" value="{{ rate_raw }}">
-    </div>
-    <div>
-        <label for="additional_charge" style="display:block; font-weight:600; margin-bottom:4px;">Additional charge (&#8369;)</label>
-        <input type="number" id="additional_charge" name="additional_charge" min="0" step="0.01"
-               placeholder="e.g. 50" value="{{ extra_raw }}">
-    </div>
-    <div>
-        <label for="additional_label" style="display:block; font-weight:600; margin-bottom:4px;">Description (optional)</label>
-        <input type="text" id="additional_label" name="additional_label"
-               placeholder="e.g. Hair serum" value="{{ extra_label }}">
-    </div>
+<form method="get" class="bill-form">
+    <label>Discount rate (%)
+        <input type="number" name="discount_rate" min="0" max="100" step="0.01" value="{{ rate_raw }}">
+    </label>
+    <label>Additional charge (&#8369;)
+        <input type="number" name="additional_charge" min="0" step="0.01" value="{{ extra_raw }}">
+    </label>
+    <label>Description (optional)
+        <input type="text" name="additional_label" value="{{ extra_label }}">
+    </label>
     <button type="submit">Recalculate</button>
 </form>
+{% endif %}
 
 <h2>Total</h2>
 <table class="data-table">
     <tbody>
         <tr>
-            <td>Subtotal</td>
+            <td>Subtotal ({{ completed|length }} completed service{% if completed|length is ne 1 %}s{% endif %})</td>
             <td>&#8369;{{ "%.2f"|format(bill.subtotal) }}</td>
         </tr>
+        {% if not payment %}
         <tr>
             <td>Discount ({{ "%g"|format(bill.discount_rate|float) }}%)</td>
             <td>&minus;&#8369;{{ "%.2f"|format(bill.discount) }}</td>
@@ -85,15 +121,38 @@
             <td>Additional charges{% if extra_label %} ({{ extra_label }}){% endif %}</td>
             <td>+&#8369;{{ "%.2f"|format(bill.additional) }}</td>
         </tr>
-        <tr style="background:#e8f5e9;">
-            <td style="font-size:1.3rem; font-weight:700; text-transform:none;">Total amount due</td>
-            <td style="font-size:1.3rem; font-weight:700;">&#8369;{{ "%.2f"|format(bill.total) }}</td>
+        <tr class="total-row">
+            <td>Total amount due</td>
+            <td>&#8369;{{ "%.2f"|format(bill.total) }}</td>
         </tr>
+        {% else %}
+        <tr>
+            <td>Discount</td>
+            <td>&minus;&#8369;{{ "%.2f"|format(payment.discount) }}</td>
+        </tr>
+        <tr class="total-row">
+            <td>Total paid</td>
+            <td>&#8369;{{ "%.2f"|format(payment.total_amount) }}</td>
+        </tr>
+        {% endif %}
     </tbody>
 </table>
 
 <p>
-    <a href="{{ url_for('payments.new_payment', appointment_id=appointment.appointment_id, discount_rate=bill.discount_rate, additional_charge=bill.additional) }}" class="btn">Record payment</a>
+    {% if payment %}
+        <strong>Paid</strong> on {{ payment.payment_date.strftime("%Y-%m-%d %H:%M") if payment.payment_date else "—" }}
+        {% if receipt %}&ndash; receipt {{ receipt.receipt_number }}{% endif %}.
+        <br><br>
+        <a href="{{ url_for('receipts.show_by_payment', payment_id=payment.payment_id) }}" class="btn">View receipt</a>
+    {% elif ready_to_pay %}
+        All services are completed. The bill is ready for payment.
+        <br><br>
+        <a href="{{ url_for('payments.new_payment', appointment_id=appointment.appointment_id, discount_rate=bill.discount_rate, additional_charge=bill.additional) }}" class="btn">Record payment</a>
+    {% else %}
+        <em>Payment opens once every service on this appointment is completed.</em>
+        <br><br>
+        <a href="{{ url_for('processing.process_appointment', appointment_id=appointment.appointment_id) }}" class="btn">Go to Service Processing</a>
+    {% endif %}
     <a href="{{ url_for('billing.index') }}" class="btn btn-secondary">Back to Billing</a>
 </p>
 {% endblock %}

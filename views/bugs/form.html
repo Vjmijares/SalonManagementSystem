@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if bug else "Report" }} Bug{% endblock %}
+{% block content %}
+<h1>{% if bug %}Edit bug {{ code }}{% else %}Report a bug{% endif %}</h1>
+<p class="muted">{% if bug %}Update the status and write how it was fixed.{% else %}This bug will be saved as <strong>{{ code }}</strong>.{% endif %}</p>
+
+<form method="post" class="form">
+  <label for="problem">Problem</label>
+  <textarea id="problem" name="problem" rows="3" required>{{ form.get('problem', '') }}</textarea>
+
+  <label for="module">Module</label>
+  <select id="module" name="module" required>
+    <option value="">-- Choose module --</option>
+    {% set current = form.get('module', '') %}
+    {% if current and current not in modules %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
+    {% for m in modules %}<option value="{{ m }}" {% if current is eq m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+  </select>
+
+  <label for="priority">Priority</label>
+  <select id="priority" name="priority" required>
+    <option value="">-- Choose priority --</option>
+    {% for p in priorities %}<option value="{{ p }}" {% if form.get('priority') is eq p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+  </select>
+
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    {% for s in statuses %}<option value="{{ s }}" {% if form.get('status') is eq s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+
+  <label for="solution">Solution</label>
+  <textarea id="solution" name="solution" rows="3" placeholder="Required when the status is Fixed or Closed">{{ form.get('solution', '') }}</textarea>
+
+  <label for="found_in">Found in (optional)</label>
+  <input type="text" id="found_in" name="found_in" value="{{ form.get('found_in', '') }}" placeholder="e.g. Lab 39 end-to-end test">
+
+  <div>
+    <button type="submit" class="btn">{{ "Save changes" if bug else "Save bug" }}</button>
+    <a href="{{ url_for('bugs.index') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

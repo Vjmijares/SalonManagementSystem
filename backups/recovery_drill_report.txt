@@ -1,0 +1,86 @@
+EL KALBO SALON MANAGEMENT SYSTEM - BACKUP AND RECOVERY DRILL
+Run on: 2026-11-01 23:07    Database: salon_management_system    Drill copy: salon_recovery_drill
+==============================================================================
+
+STEP 1 - Create a database backup
+   Backup of 'salon_management_system' saved: backups\salon_2026-11-01_230728.dump  (66.0 KB)
+   Working copy 'salon_recovery_drill' created from the backup (the real database is not touched).
+
+STEP 2 - Insert sample transactions
+   Customer Drill Test 230735: Haircut with Maria Santos, paid P250.00, receipt DRILL-230735
+   Backup including the sample transactions: backups\drill_2026-11-01_230736.dump
+
+   Rows before the data loss:
+   service_categories                      8
+   services                               10
+   customers                               6
+   staff                                   7
+   staff_schedules                         7
+   users_roles                             5
+   users                                   6
+   appointments                            9
+   appointment_services                   14
+   service_transactions                    9
+   payments                                6
+   receipts                                5
+   customer_service_history                5
+   courses                                 5
+   uat_responses                           1
+   bug_reports                            18
+   (paid total, pesos)                3365.0
+
+STEP 3 - Simulate data loss
+   Deleted: all receipts, all payments, all service history, and the sample customer and appointment.
+
+   Rows after the data loss:
+   service_categories                      8  OK
+   services                               10  OK
+   customers                               5  <- was 6
+   staff                                   7  OK
+   staff_schedules                         7  OK
+   users_roles                             5  OK
+   users                                   6  OK
+   appointments                            8  <- was 9
+   appointment_services                   13  <- was 14
+   service_transactions                    8  <- was 9
+   payments                                0  <- was 6
+   receipts                                0  <- was 5
+   customer_service_history                0  <- was 5
+   courses                                 5  OK
+   uat_responses                           1  OK
+   bug_reports                            18  OK
+   (paid total, pesos)                   0.0  <- was 3365.0
+
+STEP 4 - Restore the database
+   Restored 'salon_recovery_drill' from drill_2026-11-01_230736.dump
+
+STEP 5 - Verify restored records
+
+   Rows after the restore (compared with before the loss):
+   service_categories                      8  OK
+   services                               10  OK
+   customers                               6  OK
+   staff                                   7  OK
+   staff_schedules                         7  OK
+   users_roles                             5  OK
+   users                                   6  OK
+   appointments                            9  OK
+   appointment_services                   14  OK
+   service_transactions                    9  OK
+   payments                                6  OK
+   receipts                                5  OK
+   customer_service_history                5  OK
+   courses                                 5  OK
+   uat_responses                           1  OK
+   bug_reports                            18  OK
+   (paid total, pesos)                3365.0  OK
+
+   Sample transaction records:
+   customer     found
+   appointment  found
+   payment      found
+   receipt      found
+
+==============================================================================
+RESULT: PASSED - every record was recovered.
+Your real database 'salon_management_system' was not changed: yes

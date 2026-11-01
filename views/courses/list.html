@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<h1>Course Management</h1>
+
+<div class="toolbar">
+    <form method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search code or name..." value="{{ q }}">
+        <button type="submit">Search</button>
+        <a href="{{ url_for('courses.list_courses') }}" class="btn btn-secondary">Clear</a>
+    </form>
+    <a class="btn" href="{{ url_for('courses.add_course') }}">+ Add Course</a>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Course Name</th>
+            <th>Description</th>
+            <th>Staff</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in courses %}
+        <tr>
+            <td>{{ c.course_code }}</td>
+            <td>{{ c.course_name }}</td>
+            <td>{{ c.description or "-" }}</td>
+            <td>{{ counts.get(c.course_id, 0) }}</td>
+            <td class="actions-cell">
+                <a href="{{ url_for('courses.view_course', course_id=c.course_id) }}">View</a>
+                <a href="{{ url_for('courses.edit_course', course_id=c.course_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('courses.delete_course', course_id=c.course_id) }}"
+                      style="display:inline;" onsubmit="return confirm('Delete course {{ c.course_code }}?');">
+                    <button type="submit" class="link-btn">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No courses found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

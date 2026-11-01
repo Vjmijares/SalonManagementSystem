@@ -1,0 +1,308 @@
+2026-10-31 16:54:07,288 ERROR ref=E1DE4F4D GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    return render_template(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:06,245 ERROR ref=900B7559 GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:06,983 ERROR ref=3FEDFD22 GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:07,171 ERROR ref=F3927740 GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:07,330 ERROR ref=CC2581C7 GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:07,506 ERROR ref=83EDC23C GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:12,532 ERROR ref=5EB7513C GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 162, in index
+    "Click Sync on the History page."),
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-10-31 16:59:55,877 ERROR ref=6E9CF8C0 GET /workflow/ -> workflow/index.html
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\workflow_controller.py", line 174, in index
+    return render_template(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 149, in render_template
+    template = app.jinja_env.get_or_select_template(template_name_or_list)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1087, in get_or_select_template
+    return self.get_template(template_name_or_list, parent, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 1016, in get_template
+    return self._load_template(name, globals)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\environment.py", line 975, in _load_template
+    template = self.loader.load(self, name, self.make_globals(globals))
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\jinja2\loaders.py", line 126, in load
+    source, filename, uptodate = self.get_source(environment, name)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 65, in get_source
+    return self._get_source_fast(environment, template)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\templating.py", line 99, in _get_source_fast
+    raise TemplateNotFound(template)
+jinja2.exceptions.TemplateNotFound: workflow/index.html
+2026-11-01 22:40:08,303 ERROR ref=45922278 GET /uat/ -> (psycopg2.errors.UndefinedTable) relation "uat_responses" does not exist
+LINE 2: FROM uat_responses 
+             ^
+
+[SQL: SELECT uat_responses.response_id AS uat_responses_response_id, uat_responses.user_id AS uat_responses_user_id, uat_responses.participant_name AS uat_responses_participant_name, uat_responses.role_name AS uat_responses_role_name, uat_responses.tasks_done AS uat_responses_tasks_done, uat_responses.tasks_total AS uat_responses_tasks_total, uat_responses.tasks_passed AS uat_responses_tasks_passed, uat_responses.functionality AS uat_responses_functionality, uat_responses.usability AS uat_responses_usability, uat_responses.accuracy AS uat_responses_accuracy, uat_responses.security AS uat_responses_security, uat_responses.performance AS uat_responses_performance, uat_responses.reliability AS uat_responses_reliability, uat_responses.accepted AS uat_responses_accepted, uat_responses.comments AS uat_responses_comments, uat_responses.created_at AS uat_responses_created_at 
+FROM uat_responses 
+WHERE uat_responses.user_id = %(user_id_1)s 
+ LIMIT %(param_1)s]
+[parameters: {'user_id_1': 5, 'param_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "uat_responses" does not exist
+LINE 2: FROM uat_responses 
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\uat_controller.py", line 100, in evaluate
+    existing = UATResponse.query.filter_by(user_id=g.user.user_id).first()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\query.py", line 2766, in first
+    return self.limit(1)._iter().first()  # type: ignore
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\query.py", line 2864, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\session.py", line 2373, in execute
+    return self._execute_internal(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\session.py", line 2271, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1421, in execute
+    return meth(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\sql\elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "uat_responses" does not exist
+LINE 2: FROM uat_responses 
+             ^
+
+[SQL: SELECT uat_responses.response_id AS uat_responses_response_id, uat_responses.user_id AS uat_responses_user_id, uat_responses.participant_name AS uat_responses_participant_name, uat_responses.role_name AS uat_responses_role_name, uat_responses.tasks_done AS uat_responses_tasks_done, uat_responses.tasks_total AS uat_responses_tasks_total, uat_responses.tasks_passed AS uat_responses_tasks_passed, uat_responses.functionality AS uat_responses_functionality, uat_responses.usability AS uat_responses_usability, uat_responses.accuracy AS uat_responses_accuracy, uat_responses.security AS uat_responses_security, uat_responses.performance AS uat_responses_performance, uat_responses.reliability AS uat_responses_reliability, uat_responses.accepted AS uat_responses_accepted, uat_responses.comments AS uat_responses_comments, uat_responses.created_at AS uat_responses_created_at 
+FROM uat_responses 
+WHERE uat_responses.user_id = %(user_id_1)s 
+ LIMIT %(param_1)s]
+[parameters: {'user_id_1': 5, 'param_1': 1}]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2026-11-01 22:57:26,022 ERROR ref=7A966693 GET /bugs/ -> (psycopg2.errors.UndefinedTable) relation "bug_reports" does not exist
+LINE 2: FROM bug_reports
+             ^
+
+[SQL: SELECT bug_reports.bug_id AS bug_reports_bug_id, bug_reports.bug_code AS bug_reports_bug_code, bug_reports.problem AS bug_reports_problem, bug_reports.module AS bug_reports_module, bug_reports.priority AS bug_reports_priority, bug_reports.status AS bug_reports_status, bug_reports.solution AS bug_reports_solution, bug_reports.found_in AS bug_reports_found_in, bug_reports.reported_on AS bug_reports_reported_on, bug_reports.fixed_on AS bug_reports_fixed_on 
+FROM bug_reports]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+psycopg2.errors.UndefinedTable: relation "bug_reports" does not exist
+LINE 2: FROM bug_reports
+             ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 880, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\flask\app.py", line 865, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\SalonManagementSystem\controllers\bug_controller.py", line 72, in index
+    bugs = sorted(query.all(), key=lambda b: b.bug_code)
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\query.py", line 2711, in all
+    return self._iter().all()  # type: ignore
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\query.py", line 2864, in _iter
+    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\session.py", line 2373, in execute
+    return self._execute_internal(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\session.py", line 2271, in _execute_internal
+    result: Result[Any] = compile_state_cls.orm_execute_statement(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\orm\context.py", line 306, in orm_execute_statement
+    result = conn.execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1421, in execute
+    return meth(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\sql\elements.py", line 526, in _execute_on_connection
+    return connection._execute_clauseelement(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1643, in _execute_clauseelement
+    ret = self._execute_context(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1848, in _execute_context
+    return self._exec_single_context(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1988, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 2365, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\base.py", line 1969, in _exec_single_context
+    self.dialect.do_execute(
+  File "C:\Users\User\OneDrive\Desktop\SALON\SalonManagementSystem\venv\lib\site-packages\sqlalchemy\engine\default.py", line 952, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "bug_reports" does not exist
+LINE 2: FROM bug_reports
+             ^
+
+[SQL: SELECT bug_reports.bug_id AS bug_reports_bug_id, bug_reports.bug_code AS bug_reports_bug_code, bug_reports.problem AS bug_reports_problem, bug_reports.module AS bug_reports_module, bug_reports.priority AS bug_reports_priority, bug_reports.status AS bug_reports_status, bug_reports.solution AS bug_reports_solution, bug_reports.found_in AS bug_reports_found_in, bug_reports.reported_on AS bug_reports_reported_on, bug_reports.fixed_on AS bug_reports_fixed_on 
+FROM bug_reports]
+(Background on this error at: https://sqlalche.me/e/20/f405)
