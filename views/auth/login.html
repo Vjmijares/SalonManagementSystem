@@ -11,16 +11,15 @@
   .login-form button { margin-top: 18px; padding: 10px; font-size: 1rem; }
   .show-pw { font-weight: normal; font-size: 0.9rem; margin-top: 6px; }
 
-  /* Demo accounts panel */
   .demo-accounts { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.15); }
-  .demo-accounts h2 { margin: 0 0 4px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+  .demo-accounts h2 { margin: 0 0 4px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: #fff !important; }
   .demo-accounts p.hint { margin: 0 0 10px; font-size: 0.82rem; opacity: 0.7; }
   .demo-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
   .demo-table th { text-align: left; font-weight: 600; opacity: 0.7; padding: 4px 6px; font-size: 0.78rem; text-transform: uppercase; }
   .demo-table td { padding: 7px 6px; border-top: 1px solid rgba(255,255,255,0.08); }
   .demo-table tr.demo-row { cursor: pointer; }
   .demo-table tr.demo-row:hover td { background: rgba(255,255,255,0.08); }
-  .demo-table code { font-family: Consolas, monospace; font-size: 0.86rem; }
+  .demo-table code { font-family: Consolas, monospace; font-size: 0.86rem; background: rgba(255,255,255,0.12) !important; color: #fff !important; padding: 2px 6px; border-radius: 4px; }
 </style>
 
 <div class="login-box">
@@ -33,7 +32,7 @@
 
     <label for="password">Password</label>
     <input type="password" id="password" name="password" required autocomplete="current-password">
-    <label class="show-pw"><input type="checkbox" id="showpw" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'" style="width:auto;"> Show password</label>
+    <label class="show-pw"><input type="checkbox" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'" style="width:auto;"> Show password</label>
 
     <button type="submit" class="btn">Log in</button>
   </form>
