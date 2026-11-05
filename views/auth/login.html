@@ -10,6 +10,17 @@
   .login-form input { width: 100%; padding: 9px 10px; font-size: 1rem; box-sizing: border-box; border: 1px solid #bbb; border-radius: 4px; }
   .login-form button { margin-top: 18px; padding: 10px; font-size: 1rem; }
   .show-pw { font-weight: normal; font-size: 0.9rem; margin-top: 6px; }
+
+  /* Demo accounts panel */
+  .demo-accounts { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.15); }
+  .demo-accounts h2 { margin: 0 0 4px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+  .demo-accounts p.hint { margin: 0 0 10px; font-size: 0.82rem; opacity: 0.7; }
+  .demo-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .demo-table th { text-align: left; font-weight: 600; opacity: 0.7; padding: 4px 6px; font-size: 0.78rem; text-transform: uppercase; }
+  .demo-table td { padding: 7px 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .demo-table tr.demo-row { cursor: pointer; }
+  .demo-table tr.demo-row:hover td { background: rgba(255,255,255,0.08); }
+  .demo-table code { font-family: Consolas, monospace; font-size: 0.86rem; }
 </style>
 
 <div class="login-box">
@@ -22,9 +33,44 @@
 
     <label for="password">Password</label>
     <input type="password" id="password" name="password" required autocomplete="current-password">
-    <label class="show-pw"><input type="checkbox" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'" style="width:auto;"> Show password</label>
+    <label class="show-pw"><input type="checkbox" id="showpw" onclick="document.getElementById('password').type = this.checked ? 'text' : 'password'" style="width:auto;"> Show password</label>
 
     <button type="submit" class="btn">Log in</button>
   </form>
+
+  <div class="demo-accounts">
+    <h2>Demo accounts</h2>
+    <p class="hint">Click a row to fill in the login form.</p>
+    <table class="demo-table">
+      <thead>
+        <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+      </thead>
+      <tbody>
+        <tr class="demo-row" onclick="fillDemo('admin','Salon1203')">
+          <td>Administrator</td><td><code>admin</code></td><td><code>Salon1203</code></td>
+        </tr>
+        <tr class="demo-row" onclick="fillDemo('manager1','Salon2026')">
+          <td>Manager</td><td><code>manager1</code></td><td><code>Salon2026</code></td>
+        </tr>
+        <tr class="demo-row" onclick="fillDemo('reception1','Salon2026')">
+          <td>Receptionist</td><td><code>reception1</code></td><td><code>Salon2026</code></td>
+        </tr>
+        <tr class="demo-row" onclick="fillDemo('cashier1','Salon2026')">
+          <td>Cashier</td><td><code>cashier1</code></td><td><code>Salon2026</code></td>
+        </tr>
+        <tr class="demo-row" onclick="fillDemo('maria.santos','Salon2026')">
+          <td>Customer</td><td><code>maria.santos</code></td><td><code>Salon2026</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
+
+<script>
+  function fillDemo(user, pass) {
+    document.getElementById('username').value = user;
+    document.getElementById('password').value = pass;
+    document.getElementById('password').focus();
+  }
+</script>
 {% endblock %}
